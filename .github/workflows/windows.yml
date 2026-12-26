@@ -2,6 +2,11 @@ name: Windows
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Add the files to the release of this version
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -70,9 +75,17 @@ jobs:
             result
             screenshots
 
+      # Adds the files to the release of the version in pubspec.yaml, and creates it as a draft if it is missing.
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem result/*, screenshots/1.png, screenshots/6.png).FullName --title "Aktype Sender Pro $env:GITHUB_REF_NAME" --notes "Installer (setup) and portable version (zip) for Windows 10 and 11, 64-bit. See CHANGELOG.md."
+        run: |
+          $version = (Select-String -Path app/pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
+          gh release view "v$version" *> $null
+          if ($LASTEXITCODE) {
+            gh release create "v$version" --draft --target $env:GITHUB_SHA --title "Aktype Sender Pro $version" --notes "See app/assets/CHANGELOG.md."
+          }
+          gh release upload "v$version" (Get-ChildItem result/*).FullName --clobber
+          exit $LASTEXITCODE

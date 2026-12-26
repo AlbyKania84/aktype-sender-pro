@@ -3,7 +3,17 @@
 Sends files and messages between nearby devices over the local network, in a neon design.
 
 It is a modified version of LocalSend 1.19.2. See [NOTICE](NOTICE) for the changes and
-[LICENSE](LICENSE) for the license. The original README follows.
+[LICENSE](LICENSE) for the license.
+
+**Download:** [latest release](https://github.com/AlbyKania84/aktype-sender-pro/releases/latest)
+
+| Device | File |
+| --- | --- |
+| Android, most phones | `arm64-v8a.apk` |
+| Android, older 32-bit phones | `armeabi-v7a.apk` |
+| Windows 10 and 11, 64-bit | `setup.exe`, or `portable.zip` without installation |
+
+The original README of LocalSend follows. Its download links lead to LocalSend, not to this app.
 
 ---
 
