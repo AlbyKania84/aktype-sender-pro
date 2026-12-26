@@ -73,8 +73,14 @@ class WindowDimensionsController {
 
   Future<void> _setDefaultDimensions() async {
     final primaryDisplay = await ScreenRetriever.instance.getPrimaryDisplay();
-    final hasEnoughWidthForDefaultSize = primaryDisplay.digestedSize.width >= 1200;
-    await WindowManager.instance.setSize(hasEnoughWidthForDefaultSize ? _defaultSize : _minimalSize);
+    // Small or scaled displays get as much of the default size as fits, so that the devices are still shown on the radar.
+    final available = primaryDisplay.digestedSize * 0.95;
+    await WindowManager.instance.setSize(
+      Size(
+        available.width.clamp(_minimalSize.width, _defaultSize.width),
+        available.height.clamp(_minimalSize.height, _defaultSize.height),
+      ),
+    );
     await WindowManager.instance.center();
   }
 
