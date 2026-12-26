@@ -5,9 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/util/file_type_ext.dart';
+import 'package:localsend_app/util/native/channel/android_channel.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:uri_content/uri_content.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
+
+const _galleryPrefix = 'content://media/';
 
 const double defaultThumbnailSize = 50;
 
@@ -89,7 +92,8 @@ class FilePathThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget? thumbnail;
-    if (path != null && fileType == FileType.image) {
+    // The gallery also has previews of videos.
+    if (path != null && (fileType == FileType.image || path!.startsWith(_galleryPrefix))) {
       if (path!.startsWith('content://')) {
         thumbnail = Image(
           image: ResizeImage.resizeIfNeeded(
@@ -216,7 +220,9 @@ class _ContentUriImage extends ImageProvider<Uri> {
   }
 
   Future<Codec> _loadAsync(Uri key, ImageDecoderCallback decode) async {
-    final bytes = await UriContent().from(key);
+    final uri = key.toString();
+    // Photos can have many megabytes, so the gallery only gives a preview of them.
+    final bytes = uri.startsWith(_galleryPrefix) ? await loadGalleryThumbnailAndroid(uri) : await UriContent().from(key);
     return decode(await ImmutableBuffer.fromUint8List(bytes));
   }
 }

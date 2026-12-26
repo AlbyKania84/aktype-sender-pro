@@ -8,6 +8,7 @@ import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/native/channel/android_channel.dart' as android_channel;
 import 'package:localsend_app/util/native/directories.dart';
 import 'package:localsend_app/util/native/open_file.dart';
 import 'package:localsend_app/util/native/open_folder.dart';
@@ -42,7 +43,20 @@ enum _EntryOption {
 }
 
 const _optionsAll = _EntryOption.values;
-final _optionsWithoutOpen = [_EntryOption.info, _EntryOption.delete];
+const _optionsGallery = [_EntryOption.open, _EntryOption.info, _EntryOption.delete];
+const _optionsWithoutOpen = [_EntryOption.info, _EntryOption.delete];
+
+extension on ReceiveHistoryEntry {
+  /// Older versions and Android 9 only know that the file is somewhere in the gallery.
+  bool get opensGallery => this.path == null && savedToGallery && checkPlatform([TargetPlatform.android]);
+
+  List<_EntryOption> get options {
+    if (savedToGallery && (this.path != null || opensGallery)) {
+      return _optionsGallery;
+    }
+    return this.path != null ? _optionsAll : _optionsWithoutOpen;
+  }
+}
 
 class ReceiveHistoryPage extends StatelessWidget {
   const ReceiveHistoryPage({super.key});
@@ -59,6 +73,8 @@ class ReceiveHistoryPage extends StatelessWidget {
         entry.path!,
         onDeleteTap: () => dispatcher.dispatchAsync(RemoveHistoryEntryAction(entry.id)),
       );
+    } else if (entry.opensGallery) {
+      await android_channel.openGallery();
     }
   }
 
@@ -135,7 +151,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                   splashFactory: NoSplash.splashFactory,
                   highlightColor: Colors.transparent,
                   hoverColor: Colors.transparent,
-                  onTap: entry.path != null || entry.isMessage
+                  onTap: entry.path != null || entry.opensGallery || entry.isMessage
                       ? () async {
                           if (entry.isMessage) {
                             final vm = ViewProvider((ref) {
@@ -250,7 +266,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                             }
                           },
                           itemBuilder: (BuildContext context) {
-                            return (entry.path != null ? _optionsAll : _optionsWithoutOpen).map((e) {
+                            return entry.options.map((e) {
                               return PopupMenuItem<_EntryOption>(
                                 value: e,
                                 child: Text(e.label),

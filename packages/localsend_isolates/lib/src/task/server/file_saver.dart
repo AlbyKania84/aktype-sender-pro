@@ -122,18 +122,26 @@ Future<FileSaveTarget> reopenFileSaveTarget(FileSaveTarget target) async {
 ///
 /// Returns (savedToGallery, filePath):
 /// - savedToGallery: true if saved to gallery, false if saved to directory
-/// - filePath: absolute path to file (null when saved to gallery)
+/// - filePath: absolute path to file. When saved to gallery, the content URI on
+///   Android 10 and above, otherwise null
 Future<(bool, String?)> saveCachedFileToGallery({
   required String cachedPath,
   required String destinationDirectory,
   required String fileName,
   required bool isImage,
   required Set<String> createdDirectories,
+  int? androidSdkInt,
 }) async {
+  final String? galleryUri;
   try {
-    isImage ? await Gal.putImage(cachedPath) : await Gal.putVideo(cachedPath);
-  } on GalException catch (e) {
-    _logger.warning('Could not save to gallery (${e.type.name}), moving to destination directory', e);
+    if (androidSdkInt != null && androidSdkInt >= 29) {
+      galleryUri = await android_channel.saveToGalleryAndroid(path: cachedPath, isImage: isImage);
+    } else {
+      isImage ? await Gal.putImage(cachedPath) : await Gal.putVideo(cachedPath);
+      galleryUri = null;
+    }
+  } on Exception catch (e) {
+    _logger.warning('Could not save to gallery, moving to destination directory', e);
 
     final (fallbackPath, _, _) = await digestFilePathAndPrepareDirectory(
       parentDirectory: destinationDirectory,
@@ -142,7 +150,7 @@ Future<(bool, String?)> saveCachedFileToGallery({
     );
 
     _logger.info('Moving file from $cachedPath to $fallbackPath');
-    await File(cachedPath).rename(fallbackPath);
+    await _moveFile(cachedPath, fallbackPath);
     return (false, fallbackPath);
   }
 
@@ -151,7 +159,17 @@ Future<(bool, String?)> saveCachedFileToGallery({
   } catch (e) {
     _logger.warning('Could not delete cached file after saving to gallery', e);
   }
-  return (true, null);
+  return (true, galleryUri);
+}
+
+/// The cache and the destination can be on different file systems, where a rename fails.
+Future<void> _moveFile(String from, String to) async {
+  try {
+    await File(from).rename(to);
+  } on FileSystemException {
+    await File(from).copy(to);
+    await File(from).delete();
+  }
 }
 
 /// Turns the peer-supplied [fileName] into a relative name that stays inside

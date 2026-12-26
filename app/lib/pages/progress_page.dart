@@ -365,8 +365,8 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                 final savedToGallery = receiveSession?.files[file.id]?.savedToGallery ?? false;
 
                 final String? filePath;
-                if (receiveSession != null && fileStatus == FileStatus.finished && !savedToGallery) {
-                  filePath = receiveSession.files[file.id]!.path;
+                if (receiveSession != null && fileStatus == FileStatus.finished) {
+                  filePath = receiveSession.files[file.id]?.path;
                 } else if (sendSession != null) {
                   filePath = sendSession.files[file.id]!.path;
                 } else {
@@ -375,7 +375,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
 
                 final String? errorMessage;
                 if (receiveSession != null) {
-                  errorMessage = receiveSession.files[file.id]!.errorMessage;
+                  errorMessage = receiveSession.files[file.id]?.errorMessage;
                 } else if (sendSession != null) {
                   errorMessage = sendSession.files[file.id]!.errorMessage;
                 } else {

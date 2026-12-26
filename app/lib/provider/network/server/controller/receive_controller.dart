@@ -438,7 +438,7 @@ class ReceiveController {
               Routerino.context, // ignore: use_build_context_synchronously
               filePath: filePath,
               fileType: fileType,
-              openGallery: event.savedToGallery,
+              savedToGallery: event.savedToGallery,
             );
           }
         });

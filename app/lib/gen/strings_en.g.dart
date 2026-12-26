@@ -1636,6 +1636,9 @@ class Translations$dialogs$cannotOpenFile$en {
   /// en: 'Cannot open file'
   String get title => 'Cannot open file';
 
+  /// en: 'No app on this device can open this file.'
+  String get noApp => 'No app on this device can open this file.';
+
   /// en: 'Could not open "{file}". Has this file been moved, renamed or deleted?'
   String content({required Object file}) => 'Could not open "${file}". Has this file been moved, renamed or deleted?';
 }

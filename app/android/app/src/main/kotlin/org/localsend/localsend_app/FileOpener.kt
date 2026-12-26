@@ -1,35 +1,72 @@
 package org.localsend.localsend_app
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileNotFoundException
 import java.util.Locale
 
-fun openUri(context: Context, uriStr: String) {
+/// Opens a folder in the file manager.
+fun openFolderUri(context: Context, uriStr: String) {
     val uri = Uri.parse(uriStr)
-    val intent = Intent(Intent.ACTION_VIEW, uri)
-    val type = if (DocumentsContract.isTreeUri(uri) && !DocumentsContract.isDocumentUri(context, uri)) {
-        DocumentsContract.Document.MIME_TYPE_DIR
+    val isTree = DocumentsContract.isTreeUri(uri) && !DocumentsContract.isDocumentUri(context, uri)
+    val type = if (isTree) DocumentsContract.Document.MIME_TYPE_DIR else context.contentResolver.getType(uri) ?: "*/*"
+    context.startActivity(viewIntent(uri, type, writable = false))
+}
+
+/// Opens a file, given by its absolute path or its content URI, in another app.
+/// Throws [FileNotFoundException] if the file does not exist anymore and [ActivityNotFoundException] if no app can open it.
+fun openFile(context: Context, pathOrUri: String) {
+    val isPath = !pathOrUri.startsWith("content://")
+    val uri = if (isPath) {
+        val file = File(pathOrUri)
+        if (!file.exists()) {
+            throw FileNotFoundException(pathOrUri)
+        }
+        // This provider is declared by the open_file plugin and covers the whole storage.
+        FileProvider.getUriForFile(context, "${context.packageName}.fileProvider.com.crazecoder.openfile", file)
     } else {
-        // The table below takes precedence, as providers report e.g. .conf as application/octet-stream,
-        // which almost no app opens. The provider type covers extensions missing from the table (e.g. .webp).
-        getFileType(uriStr)
-            ?: context.contentResolver.getType(uri)?.takeIf { it != "application/octet-stream" }
-            ?: "*/*"
+        Uri.parse(pathOrUri)
     }
+    val resolver = context.contentResolver
+    // Fails here if the file was deleted, instead of in the other app.
+    resolver.openFileDescriptor(uri, "r")?.close() ?: throw FileNotFoundException(pathOrUri)
 
-    println("Inferred type: $type")
+    val extension = (if (isPath) pathOrUri else uri.lastPathSegment.orEmpty())
+        .substringAfterLast('/').substringAfterLast('.', "").lowercase(Locale.ROOT)
 
-    intent.setDataAndType(uri, type)
-    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    // Apps register for different names of the same type, so the first one that an app knows is used.
+    val types = listOf(
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension),
+        if (isPath) null else resolver.getType(uri),
+        getFileType(extension),
+    ).filterNotNull().filter { it != "application/octet-stream" }.distinct()
+
+    val intent = types.map { viewIntent(uri, it, writable = isPath) }.firstOrNull {
+        context.packageManager.queryIntentActivities(it, PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+    } ?: Intent.createChooser(viewIntent(uri, "*/*", writable = isPath), null)
     context.startActivity(intent)
 }
 
-private fun getFileType(filePath: String): String? {
-    val fileExt = filePath.substring(filePath.lastIndexOf(".") + 1).lowercase(Locale.ROOT)
-    println("File extension: $fileExt")
-    return when (fileExt) {
+private fun viewIntent(uri: Uri, type: String, writable: Boolean): Intent {
+    return Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, type)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (writable) {
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+    }
+}
+
+/// Types that Android does not know, or that apps know under another name.
+private fun getFileType(extension: String): String? {
+    return when (extension) {
         "3gp" -> "video/3gpp"
         "torrent" -> "application/x-bittorrent"
         "kml" -> "application/vnd.google-earth.kml+xml"
@@ -40,11 +77,11 @@ private fun getFileType(filePath: String): String? {
         "bin", "class", "exe" -> "application/octet-stream"
         "bmp" -> "image/bmp"
         "c" -> "text/plain"
-        "conf" -> "text/plain"
+        "conf", "csv", "ini", "json", "md", "srt", "yaml", "yml" -> "text/plain"
         "cpp" -> "text/plain"
         "doc" -> "application/msword"
         "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        "xls", "csv" -> "application/vnd.ms-excel"
+        "xls" -> "application/vnd.ms-excel"
         "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         "gif" -> "image/gif"
         "gtar" -> "application/x-gtar"

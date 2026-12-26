@@ -117,3 +117,12 @@ Future<int> openFileForWritingAndroid({required String uri}) async {
   }
   return fileDescriptor;
 }
+
+/// Copies the photo or video at [path] to the gallery and returns its content URI.
+/// Needs Android 10. Throws if the gallery cannot show the format.
+Future<String> saveToGalleryAndroid({required String path, required bool isImage}) async {
+  return (await _methodChannel.invokeMethod<String>('saveToGallery', {
+    'path': path,
+    'isImage': isImage,
+  }))!;
+}

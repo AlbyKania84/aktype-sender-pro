@@ -45,6 +45,34 @@ void main() {
     verify(persistenceService.setReceiveHistory([entry]));
   });
 
+  test('Should keep all entries that are added at the same time', () async {
+    // The first one takes the longest to save.
+    var delay = 30;
+    when(persistenceService.setReceiveHistory(any)).thenAnswer((_) => Future.delayed(Duration(milliseconds: delay -= 10)));
+    final service = ReduxNotifier.test(
+      redux: ReceiveHistoryService(persistenceService),
+    );
+
+    await Future.wait([
+      for (final entry in [_createEntry('1'), _createEntry('2'), _createEntry('3')])
+        service.dispatchAsync(
+          AddHistoryEntryAction(
+            entryId: entry.id,
+            fileName: entry.fileName,
+            fileType: entry.fileType,
+            path: entry.path,
+            savedToGallery: entry.savedToGallery,
+            isMessage: entry.isMessage,
+            fileSize: entry.fileSize,
+            senderAlias: entry.senderAlias,
+            timestamp: entry.timestamp,
+          ),
+        ),
+    ]);
+
+    expect(service.state.map((e) => e.id), ['3', '2', '1']);
+  });
+
   test('Should not add an entry if disabled', () async {
     when(persistenceService.isSaveToHistory()).thenReturn(false);
 

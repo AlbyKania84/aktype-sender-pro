@@ -18,6 +18,17 @@ class ReceiveHistoryService extends ReduxNotifier<List<ReceiveHistoryEntry>> {
 
   @override
   List<ReceiveHistoryEntry> init() => _persistence.getReceiveHistory();
+
+  /// The newest entries, also while they are being saved.
+  /// Several files can finish at the same time, and the state only changes after each of them has been saved.
+  List<ReceiveHistoryEntry>? _pending;
+
+  Future<List<ReceiveHistoryEntry>> _update(List<ReceiveHistoryEntry> Function(List<ReceiveHistoryEntry> entries) change) async {
+    final updated = change(_pending ?? state);
+    _pending = updated;
+    await _persistence.setReceiveHistory(updated);
+    return _pending!;
+  }
 }
 
 /// Adds a history entry.
@@ -52,23 +63,23 @@ class AddHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, List
       return state;
     }
 
-    final updated = [
-      ReceiveHistoryEntry(
-        id: entryId,
-        fileName: fileName,
-        fileType: fileType,
-        path: path,
-        savedToGallery: savedToGallery,
-        isMessage: isMessage,
-        fileSize: fileSize,
-        senderAlias: senderAlias,
-        isSent: isSent,
-        timestamp: timestamp,
-      ),
-      ...state,
-    ].take(_maxHistoryEntries).toList();
-    await notifier._persistence.setReceiveHistory(updated);
-    return updated;
+    return notifier._update(
+      (entries) => [
+        ReceiveHistoryEntry(
+          id: entryId,
+          fileName: fileName,
+          fileType: fileType,
+          path: path,
+          savedToGallery: savedToGallery,
+          isMessage: isMessage,
+          fileSize: fileSize,
+          senderAlias: senderAlias,
+          isSent: isSent,
+          timestamp: timestamp,
+        ),
+        ...entries,
+      ].take(_maxHistoryEntries).toList(),
+    );
   }
 }
 
@@ -80,13 +91,13 @@ class RemoveHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, L
 
   @override
   Future<List<ReceiveHistoryEntry>> reduce() async {
-    final index = state.indexWhere((e) => e.id == entryId);
-    if (index == -1) {
+    if (state.every((e) => e.id != entryId)) {
       return state;
     }
-    final updated = [...state]..removeAt(index);
-    await notifier._persistence.setReceiveHistory(updated);
-    return updated;
+    return notifier._update((entries) {
+      final index = entries.indexWhere((e) => e.id == entryId);
+      return index == -1 ? entries : ([...entries]..removeAt(index));
+    });
   }
 }
 
@@ -94,7 +105,6 @@ class RemoveHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, L
 class RemoveAllHistoryEntriesAction extends AsyncReduxAction<ReceiveHistoryService, List<ReceiveHistoryEntry>> {
   @override
   Future<List<ReceiveHistoryEntry>> reduce() async {
-    await notifier._persistence.setReceiveHistory([]);
-    return [];
+    return notifier._update((_) => []);
   }
 }

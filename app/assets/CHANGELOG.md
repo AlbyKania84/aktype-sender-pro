@@ -1,3 +1,10 @@
+## 1.1.1 (2026-12-26)
+
+- fix(android): received photos and videos can be opened from the app
+- fix(android): open documents, archives and audio files in the matching app
+- fix: the history no longer misses files that arrive at the same time
+- feat(android): previews of received photos and videos in the history
+
 ## 1.1.0 (2026-12-26)
 
 - feat: connect devices over the hotspot of a phone if the Wi-Fi keeps them apart

@@ -113,6 +113,21 @@ Future<void> openHotspotSettingsAndroid() async {
   await _methodChannel.invokeMethod('openHotspotSettings');
 }
 
+/// Opens the file at an absolute path or a content URI in another app.
+/// Throws a [PlatformException] with the code NOT_FOUND, NO_APP or FAILED.
+Future<void> openFileAndroid(String pathOrUri) async {
+  await _methodChannel.invokeMethod('openFile', {
+    'path': pathOrUri,
+  });
+}
+
+/// A small preview of a photo or video in the gallery. Needs Android 10.
+Future<Uint8List> loadGalleryThumbnailAndroid(String uri) async {
+  return (await _methodChannel.invokeMethod<Uint8List>('loadGalleryThumbnail', {
+    'uri': uri,
+  }))!;
+}
+
 Future<void> openGallery() async {
   _logger.info('Opening gallery');
   await _methodChannel.invokeMethod('openGallery');

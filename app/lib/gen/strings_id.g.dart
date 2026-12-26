@@ -1314,6 +1314,8 @@ class _Translations$dialogs$cannotOpenFile$id extends Translations$dialogs$canno
   @override
   String get title => 'Tidak dapat membuka berkas';
   @override
+  String get noApp => 'Tidak ada aplikasi di perangkat ini yang bisa membuka berkas ini.';
+  @override
   String content({required Object file}) => 'Tidak dapat membuka "${file}". Apakah berkas ini telah dipindahkan, berganti nama, atau dihapus?';
 }
 

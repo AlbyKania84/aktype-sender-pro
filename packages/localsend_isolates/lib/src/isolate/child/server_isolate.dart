@@ -721,7 +721,11 @@ Future<void> _handleFileUpload({
         fileName: desiredName,
         isImage: isImage,
         createdDirectories: session.createdDirectories,
+        androidSdkInt: config.androidSdkInt,
       );
+      if (Platform.isAndroid && !savedToGallery && filePath != null) {
+        await scanFileAndroid(path: filePath);
+      }
     } else {
       filePath = target.displayPath;
       final path = target.path;

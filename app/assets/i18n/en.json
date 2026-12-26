@@ -469,6 +469,7 @@
     },
     "cannotOpenFile": {
       "title": "Cannot open file",
+      "noApp": "No app on this device can open this file.",
       "content": "Could not open \"{file}\". Has this file been moved, renamed or deleted?"
     },
     "encryptionDisabledNotice": {

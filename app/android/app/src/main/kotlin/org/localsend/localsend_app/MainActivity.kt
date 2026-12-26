@@ -2,6 +2,7 @@ package org.localsend.localsend_app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -19,10 +20,12 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileNotFoundException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.concurrent.thread
 
 
 private const val CHANNEL = "org.localsend.localsend_app/localsend"
@@ -126,8 +129,35 @@ class MainActivity : FlutterActivity() {
                 "scanFile" -> handleScanFile(call, result)
 
                 "openContentUri" -> {
-                    openUri(context, call.argument<String>("uri")!!)
+                    openFolderUri(context, call.argument<String>("uri")!!)
                     result.success(null)
+                }
+
+                "openFile" -> {
+                    try {
+                        openFile(context, call.argument<String>("path")!!)
+                        result.success(null)
+                    } catch (e: FileNotFoundException) {
+                        result.error("NOT_FOUND", e.message, null)
+                    } catch (e: ActivityNotFoundException) {
+                        result.error("NO_APP", e.message, null)
+                    } catch (e: Exception) {
+                        result.error("FAILED", e.toString(), null)
+                    }
+                }
+
+                "saveToGallery" -> runInBackground(result) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                        throw UnsupportedOperationException("Needs Android 10")
+                    }
+                    saveToGallery(contentResolver, call.argument<String>("path")!!, call.argument<Boolean>("isImage")!!).toString()
+                }
+
+                "loadGalleryThumbnail" -> runInBackground(result) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                        throw UnsupportedOperationException("Needs Android 10")
+                    }
+                    loadGalleryThumbnail(contentResolver, Uri.parse(call.argument<String>("uri")!!))
                 }
 
                 "openGallery" -> {
@@ -158,6 +188,19 @@ class MainActivity : FlutterActivity() {
                 }
 
                 else -> result.notImplemented()
+            }
+        }
+    }
+
+    /// Runs [block] outside of the main thread and answers [result] with what it returns or throws.
+    private fun runInBackground(result: MethodChannel.Result, block: () -> Any?) {
+        thread {
+            val outcome = runCatching(block)
+            runOnUiThread {
+                outcome.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = { result.error("FAILED", it.toString(), null) },
+                )
             }
         }
     }

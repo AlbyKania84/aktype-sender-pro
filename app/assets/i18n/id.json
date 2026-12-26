@@ -399,6 +399,7 @@
     },
     "cannotOpenFile": {
       "title": "Tidak dapat membuka berkas",
+      "noApp": "Tidak ada aplikasi di perangkat ini yang bisa membuka berkas ini.",
       "content": "Tidak dapat membuka \"{file}\". Apakah berkas ini telah dipindahkan, berganti nama, atau dihapus?"
     },
     "encryptionDisabledNotice": {
