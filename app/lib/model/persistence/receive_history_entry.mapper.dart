@@ -49,7 +49,7 @@ class ReceiveHistoryEntryMapper extends ClassMapperBase<ReceiveHistoryEntry> {
   static const Field<ReceiveHistoryEntry, bool> _f$isMessage = Field(
     'isMessage',
     _$isMessage,
-    hook: IsMessageHook(),
+    hook: IsTrueHook(),
   );
   static int _$fileSize(ReceiveHistoryEntry v) => v.fileSize;
   static const Field<ReceiveHistoryEntry, int> _f$fileSize = Field(
@@ -60,6 +60,14 @@ class ReceiveHistoryEntryMapper extends ClassMapperBase<ReceiveHistoryEntry> {
   static const Field<ReceiveHistoryEntry, String> _f$senderAlias = Field(
     'senderAlias',
     _$senderAlias,
+  );
+  static bool _$isSent(ReceiveHistoryEntry v) => v.isSent;
+  static const Field<ReceiveHistoryEntry, bool> _f$isSent = Field(
+    'isSent',
+    _$isSent,
+    opt: true,
+    def: false,
+    hook: IsTrueHook(),
   );
   static DateTime _$timestamp(ReceiveHistoryEntry v) => v.timestamp;
   static const Field<ReceiveHistoryEntry, DateTime> _f$timestamp = Field(
@@ -77,6 +85,7 @@ class ReceiveHistoryEntryMapper extends ClassMapperBase<ReceiveHistoryEntry> {
     #isMessage: _f$isMessage,
     #fileSize: _f$fileSize,
     #senderAlias: _f$senderAlias,
+    #isSent: _f$isSent,
     #timestamp: _f$timestamp,
   };
 
@@ -90,6 +99,7 @@ class ReceiveHistoryEntryMapper extends ClassMapperBase<ReceiveHistoryEntry> {
       isMessage: data.dec(_f$isMessage),
       fileSize: data.dec(_f$fileSize),
       senderAlias: data.dec(_f$senderAlias),
+      isSent: data.dec(_f$isSent),
       timestamp: data.dec(_f$timestamp),
     );
   }
@@ -173,6 +183,7 @@ abstract class ReceiveHistoryEntryCopyWith<
     bool? isMessage,
     int? fileSize,
     String? senderAlias,
+    bool? isSent,
     DateTime? timestamp,
   });
   ReceiveHistoryEntryCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
@@ -198,6 +209,7 @@ class _ReceiveHistoryEntryCopyWithImpl<$R, $Out>
     bool? isMessage,
     int? fileSize,
     String? senderAlias,
+    bool? isSent,
     DateTime? timestamp,
   }) => $apply(
     FieldCopyWithData({
@@ -209,6 +221,7 @@ class _ReceiveHistoryEntryCopyWithImpl<$R, $Out>
       if (isMessage != null) #isMessage: isMessage,
       if (fileSize != null) #fileSize: fileSize,
       if (senderAlias != null) #senderAlias: senderAlias,
+      if (isSent != null) #isSent: isSent,
       if (timestamp != null) #timestamp: timestamp,
     }),
   );
@@ -222,6 +235,7 @@ class _ReceiveHistoryEntryCopyWithImpl<$R, $Out>
     isMessage: data.get(#isMessage, or: $value.isMessage),
     fileSize: data.get(#fileSize, or: $value.fileSize),
     senderAlias: data.get(#senderAlias, or: $value.senderAlias),
+    isSent: data.get(#isSent, or: $value.isSent),
     timestamp: data.get(#timestamp, or: $value.timestamp),
   );
 

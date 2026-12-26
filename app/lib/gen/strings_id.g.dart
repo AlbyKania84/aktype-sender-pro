@@ -40,7 +40,7 @@ class TranslationsId extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'LocalSend';
+  String get appName => 'Aktype Sender Pro';
   @override
   late final _Translations$general$id general = _Translations$general$id._(_root);
   @override
@@ -230,6 +230,8 @@ class _Translations$sendTab$id extends Translations$sendTab$en {
   String get help => 'Pastikan perangkat tujuan juga terkoneksi pada jaringan Wi-Fi yang sama.';
   @override
   String get placeItems => 'Letakkan item untuk dibagikan.';
+  @override
+  String get radarHint => 'Ketuk untuk mengirim, tahan untuk detail.';
 }
 
 // Path: settingsTab
@@ -289,7 +291,7 @@ class _Translations$networkInterfacesPage$id extends Translations$networkInterfa
   String get title => 'Antarmuka Jaringan';
   @override
   String get info =>
-      'Secara default, LocalSend menggunakan semua antarmuka jaringan yang tersedia. Anda dapat mengecualikan jaringan yang tidak diinginkan di sini. Anda perlu memulai ulang server untuk menerapkan perubahan.';
+      'Secara default, Aktype Sender Pro menggunakan semua antarmuka jaringan yang tersedia. Anda dapat mengecualikan jaringan yang tidak diinginkan di sini. Anda perlu memulai ulang server untuk menerapkan perubahan.';
   @override
   String get preview => 'Pratinjau';
   @override
@@ -416,7 +418,7 @@ class _Translations$receiveOptionsPage$id extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(folder LocalSend)';
+  String get appDirectory => '(folder Aktype Sender Pro)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -495,7 +497,7 @@ class _Translations$webSharePage$id extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN-nya adalah "${pin}"';
   @override
-  String get encryptionHint => 'LocalSend menggunakan sertifikat self-signed. Anda perlu menerimanya di peramban.';
+  String get encryptionHint => 'Aktype Sender Pro menggunakan sertifikat self-signed. Anda perlu menerimanya di peramban.';
   @override
   String pendingRequests({required Object n}) => 'Banyaknya permintaan yang tertunda: ${n}';
 }
@@ -519,12 +521,7 @@ class _Translations$aboutPage$id extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'Tentang LocalSend';
-  @override
-  List<String> get description => [
-    'LocalSend adalah aplikasi gratis dan bersumber terbuka yang memungkinkan Anda untuk membagikan berkas dan pesan secara aman dengan perangkat lain yang terhubung pada jaringan lokal tanpa memerlukan koneksi internet atau paket data.',
-    'Aplikasi ini tersedia untuk platform Android, iOS, macOS, Windows, dan Linux. Semua pilihan pengunduhan dapat ditemukan di laman situs resmi kami.',
-  ];
+  String get title => 'Tentang Aktype Sender Pro';
   @override
   String get author => 'Pembuat';
   @override
@@ -533,6 +530,11 @@ class _Translations$aboutPage$id extends Translations$aboutPage$en {
   String get packagers => 'Pengemas';
   @override
   String get translators => 'Daftar Penerjemah';
+  @override
+  List<String> get description => [
+    'Aktype Sender Pro mengirim berkas dan pesan langsung ke perangkat di sekitar lewat jaringan lokal, tanpa koneksi internet.',
+    'Aplikasi ini dibuat dari LocalSend karya Tien Nam Do dan para kontributornya, dengan Lisensi Apache 2.0. Aktype Studio mengubah nama, logo, tampilan, dan sebagian fiturnya. Aplikasi ini bukan aplikasi resmi LocalSend, tetapi bisa bertukar berkas dengan LocalSend.',
+  ];
 }
 
 // Path: donationPage
@@ -546,7 +548,7 @@ class _Translations$donationPage$id extends Translations$donationPage$en {
   String get title => 'Donasi';
   @override
   String get info =>
-      'LocalSend adalah aplikasi gratis, bersumber terbuka, dan bebas iklan. Jika Anda menyukai aplikasi ini, mohon berikan kami dukungan dengan cara memberikan donasi.';
+      'Aktype Sender Pro adalah aplikasi gratis, bersumber terbuka, dan bebas iklan. Jika Anda menyukai aplikasi ini, mohon berikan kami dukungan dengan cara memberikan donasi.';
   @override
   String donate({required Object amount}) => 'Donasi ${amount}';
   @override
@@ -662,7 +664,7 @@ class _Translations$tray$id extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Tutup LocalSend';
+  String get close => 'Tutup Aktype Sender Pro';
   @override
   String get closeWindows => 'Keluar';
 }
@@ -877,7 +879,7 @@ class _Translations$settingsTab$general$id extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Mulai otomatis: Berjalan di latar';
   @override
-  String get showInContextMenu => 'Tampilkan LocalSend di menu konteks';
+  String get showInContextMenu => 'Tampilkan Aktype Sender Pro di menu konteks';
   @override
   String get softwareRendering => 'Rendering perangkat lunak';
   @override
@@ -984,7 +986,7 @@ class _Translations$settingsTab$other$id extends Translations$settingsTab$other$
   @override
   String get title => 'Lainnya';
   @override
-  String get support => 'Dukung LocalSend';
+  String get support => 'Dukung Aktype Sender Pro';
   @override
   String get donate => 'Donasi';
   @override
@@ -1331,6 +1333,8 @@ class _Translations$dialogs$fileInfo$id extends Translations$dialogs$fileInfo$en
   String get sender => 'Pengirim:';
   @override
   String get time => 'Waktu:';
+  @override
+  String get recipient => 'Penerima:';
 }
 
 // Path: dialogs.fileNameInput
@@ -1370,7 +1374,7 @@ class _Translations$dialogs$localNetworkUnauthorized$id extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'LocalSend tidak dapat menemukan perangkat lain tanpa izin untuk memindai jaringan lokal. Mohon berikan izin ini di pengaturan.';
+      'Aktype Sender Pro tidak dapat menemukan perangkat lain tanpa izin untuk memindai jaringan lokal. Mohon berikan izin ini di pengaturan.';
   @override
   String get gotoSettings => 'Pengaturan';
 }
@@ -1512,7 +1516,7 @@ class _Translations$dialogs$sendModeHelp$id extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Mengirim berkas ke beberapa penerima. Pilihan penerima tidak akan dihapus.';
   @override
-  String get link => 'Penerima yang tidak memiliki LocalSend dapat mengunduh berkas yang dipilih dengan membuka tautan di peramban.';
+  String get link => 'Penerima yang tidak memiliki Aktype Sender Pro dapat mengunduh berkas yang dipilih dengan membuka tautan di peramban.';
 }
 
 // Path: dialogs.zoom

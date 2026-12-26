@@ -1,3 +1,12 @@
+# Aktype Sender Pro
+
+Sends files and messages between nearby devices over the local network, in a neon design.
+
+It is a modified version of LocalSend 1.19.2. See [NOTICE](NOTICE) for the changes and
+[LICENSE](LICENSE) for the license. The original README follows.
+
+---
+
 # LocalSend
 
 [![CI status][ci-badge]][ci-workflow]

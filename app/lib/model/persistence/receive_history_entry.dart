@@ -17,11 +17,18 @@ class ReceiveHistoryEntry with ReceiveHistoryEntryMappable {
   final String? path;
   final bool savedToGallery;
 
-  @MappableField(hook: IsMessageHook())
+  @MappableField(hook: IsTrueHook())
   final bool isMessage;
 
   final int fileSize;
+
+  /// The name of the other device. This is the receiver if [isSent] is true.
   final String senderAlias;
+
+  /// Whether this device has sent the file. Entries of older versions are always received files.
+  @MappableField(hook: IsTrueHook())
+  final bool isSent;
+
   final DateTime timestamp;
 
   const ReceiveHistoryEntry({
@@ -33,6 +40,7 @@ class ReceiveHistoryEntry with ReceiveHistoryEntryMappable {
     required this.isMessage,
     required this.fileSize,
     required this.senderAlias,
+    this.isSent = false,
     required this.timestamp,
   });
 
@@ -45,8 +53,8 @@ class ReceiveHistoryEntry with ReceiveHistoryEntryMappable {
   static const fromJson = ReceiveHistoryEntryMapper.fromJson;
 }
 
-class IsMessageHook extends MappingHook {
-  const IsMessageHook();
+class IsTrueHook extends MappingHook {
+  const IsTrueHook();
 
   @override
   Object? beforeDecode(Object? value) {

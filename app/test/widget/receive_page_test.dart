@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
-import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/pages/receive_page.dart';
+import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
 import 'package:localsend_app/provider/selection/selected_receiving_files_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/dto/file_dto.dart';
 import 'package:localsend_isolates/model/file_type.dart';
@@ -16,18 +14,6 @@ import 'package:mockito/mockito.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 import '../mocks.mocks.dart';
-
-class _Settings extends Fake implements SettingsState {
-  @override
-  ColorMode get colorMode => ColorMode.system;
-}
-
-class _TestSettingsService extends SettingsService {
-  _TestSettingsService(super.persistence);
-
-  @override
-  SettingsState init() => _Settings();
-}
 
 class _TestSelection extends SelectedReceivingFilesNotifier {
   final Map<String, String> files;
@@ -79,7 +65,8 @@ void main() {
       RefenaScope(
         overrides: [
           persistenceProvider.overrideWithValue(persistence),
-          settingsProvider.overrideWithNotifier((_) => _TestSettingsService(persistence)),
+          // The radar never settles.
+          animationProvider.overrideWithBuilder((_) => false),
           selectedReceivingFilesProvider.overrideWithNotifier((_) => _TestSelection(fileSelected ? {_file.id: _file.fileName} : {})),
         ],
         child: MaterialApp(

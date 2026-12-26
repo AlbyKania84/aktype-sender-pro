@@ -1,5 +1,5 @@
 {
-  "appName": "LocalSend",
+  "appName": "Aktype Sender Pro",
   "general": {
     "accept": "Accept",
     "accepted": "Accepted",
@@ -82,7 +82,8 @@
     },
     "sendModeHelp": "Explanation",
     "help": "Please ensure that the desired target is also on the same Wi-Fi network.",
-    "placeItems": "Place items to share."
+    "placeItems": "Place items to share.",
+    "radarHint": "Tap to send, hold for details."
   },
   "settingsTab": {
     "title": "Settings",
@@ -111,7 +112,7 @@
       "minimizeToTray": "Minimize to the System Tray/Menu Bar when closing",
       "launchAtStartup": "Autostart after login",
       "launchMinimized": "Autostart: Start hidden",
-      "showInContextMenu": "Show LocalSend in context menu",
+      "showInContextMenu": "Show Aktype Sender Pro in context menu",
       "softwareRendering": "Software rendering",
       "softwareRenderingDescription": "Use if the window stays blank, glitches or closes on start. Takes effect after a restart.",
       "animations": "Animations"
@@ -156,7 +157,7 @@
     },
     "other": {
       "title": "Other",
-      "support": "Support LocalSend",
+      "support": "Support Aktype Sender Pro",
       "donate": "Donate",
       "privacyPolicy": "Privacy Policy",
       "termsOfUse": "Terms of Use"
@@ -184,7 +185,7 @@
   },
   "networkInterfacesPage": {
     "title": "Network Interfaces",
-    "info": "By default, LocalSend uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
+    "info": "By default, Aktype Sender Pro uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
     "preview": "Preview",
     "whitelist": "Whitelist",
     "blacklist": "Blacklist"
@@ -256,7 +257,7 @@
   "receiveOptionsPage": {
     "title": "Options",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(LocalSend folder)",
+    "appDirectory": "(Aktype Sender Pro folder)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Turned off automatically because there are folders."
   },
@@ -308,26 +309,26 @@
     "autoAccept": "Automatically accept requests",
     "requirePin": "Require PIN",
     "pinHint": "The PIN is \"{pin}\"",
-    "encryptionHint": "LocalSend uses a self-signed certificate. You need to accept it in your browser.",
+    "encryptionHint": "Aktype Sender Pro uses a self-signed certificate. You need to accept it in your browser.",
     "pendingRequests": "Pending requests: {n}"
   },
   "webReceivePage": {
     "title": "Receive via link"
   },
   "aboutPage": {
-    "title": "About LocalSend",
-    "description": [
-      "LocalSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.",
-      "This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage."
-    ],
+    "title": "About Aktype Sender Pro",
     "author": "Author",
     "contributors": "Contributors",
     "packagers": "Packagers",
-    "translators": "Translators"
+    "translators": "Translators",
+    "description": [
+      "Aktype Sender Pro sends files and messages straight to nearby devices over your local network, without an internet connection.",
+      "This app is based on LocalSend by Tien Nam Do and its contributors, used under the Apache License 2.0. Aktype Studio changed the name, the logo, the design and parts of the features. It is not an official LocalSend app, but it can exchange files with LocalSend."
+    ]
   },
   "donationPage": {
     "title": "Donate",
-    "info": "LocalSend is free, open-source and without any ads. If you like the app, you can support the development with a donation.",
+    "info": "Aktype Sender Pro is free, open-source and without any ads. If you like the app, you can support the development with a donation.",
     "donate": "Donate {amount}",
     "thanks": "Thank you very much!",
     "restore": "Restore purchase"
@@ -474,7 +475,8 @@
       "path": "Path:",
       "size": "Size:",
       "sender": "Sender:",
-      "time": "Time:"
+      "time": "Time:",
+      "recipient": "Recipient:"
     },
     "fileNameInput": {
       "title": "Enter file name",
@@ -486,7 +488,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "LocalSend can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
+      "description": "Aktype Sender Pro can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
       "gotoSettings": "Settings"
     },
     "messageInput": {
@@ -533,7 +535,7 @@
       "title": "Send modes",
       "single": "Sends files to one recipient. Selection will be cleared after finished files transfer.",
       "multiple": "Sends files to multiple recipients. Selection will not be cleared after finished files transfer.",
-      "link": "Recipients who do not have LocalSend installed can download the selected files by opening the link in their browser."
+      "link": "Recipients who do not have Aktype Sender Pro installed can download the selected files by opening the link in their browser."
     },
     "zoom": {
       "title": "URL"
@@ -546,7 +548,7 @@
   "tray": {
     "@info": "Apple Guidelines are very strict about the \"close\" wording.",
     "open": "@:general.open",
-    "close": "Quit LocalSend",
+    "close": "Quit Aktype Sender Pro",
     "closeWindows": "Exit"
   },
   "web": {

@@ -3,9 +3,9 @@ import 'package:localsend_app/provider/persistence_provider.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
-const _maxHistoryEntries = 30;
+const _maxHistoryEntries = 100;
 
-/// This provider stores the history of received files.
+/// This provider stores the history of sent and received files.
 /// It automatically saves the history to the device's storage.
 final receiveHistoryProvider = ReduxProvider<ReceiveHistoryService, List<ReceiveHistoryEntry>>((ref) {
   return ReceiveHistoryService(ref.read(persistenceProvider));
@@ -30,6 +30,7 @@ class AddHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, List
   final bool isMessage;
   final int fileSize;
   final String senderAlias;
+  final bool isSent;
   final DateTime timestamp;
 
   AddHistoryEntryAction({
@@ -41,6 +42,7 @@ class AddHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, List
     required this.isMessage,
     required this.fileSize,
     required this.senderAlias,
+    this.isSent = false,
     required this.timestamp,
   });
 
@@ -60,6 +62,7 @@ class AddHistoryEntryAction extends AsyncReduxAction<ReceiveHistoryService, List
         isMessage: isMessage,
         fileSize: fileSize,
         senderAlias: senderAlias,
+        isSent: isSent,
         timestamp: timestamp,
       ),
       ...state,

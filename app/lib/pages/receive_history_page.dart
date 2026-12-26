@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
+import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
@@ -192,8 +193,26 @@ class ReceiveHistoryPage extends StatelessWidget {
                                 overflow: TextOverflow.fade,
                                 softWrap: false,
                               ),
-                              Text(
-                                '${entry.timestampString(context)} - ${entry.fileSize.asReadableFileSize} - ${entry.senderAlias}',
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                        padding: const EdgeInsetsDirectional.only(end: 4),
+                                        child: Icon(
+                                          entry.isSent ? Icons.arrow_upward : Icons.arrow_downward,
+                                          size: 16,
+                                          color: entry.isSent ? Neon.devices.first : Neon.cyan,
+                                          semanticLabel: entry.isSent ? t.sendTab.title : t.receiveTab.title,
+                                        ),
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: '${entry.senderAlias} - ${entry.fileSize.asReadableFileSize} - ${entry.timestampString(context)}',
+                                    ),
+                                  ],
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.fade,
                                 softWrap: false,

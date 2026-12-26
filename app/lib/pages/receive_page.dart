@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
+import 'package:localsend_app/neon/neon.dart';
+import 'package:localsend_app/neon/neon_fx.dart';
 import 'package:localsend_app/pages/receive_options_page.dart';
 import 'package:localsend_app/pages/verify_page.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/selection/selected_receiving_files_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
@@ -107,6 +107,7 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
                     child: Builder(
                       builder: (context) {
                         final height = MediaQuery.of(context).size.height;
+                        final color = Neon.of(vm.sender);
                         final smallUi = vm.message != null && height < 600;
                         return Padding(
                           padding: EdgeInsets.symmetric(horizontal: 20, vertical: smallUi ? 20 : 30),
@@ -119,20 +120,33 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
                                     Column(
                                       children: [
                                         if (vm.showSenderInfo && !smallUi)
-                                          Padding(
-                                            padding: const EdgeInsets.only(bottom: 10),
-                                            child: Icon(vm.sender.deviceType.icon, size: 64),
+                                          SizedBox(
+                                            height: (height * 0.3).clamp(120, 280),
+                                            child: Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                Positioned.fill(
+                                                  child: NeonCanvas(
+                                                    paint: (canvas, size, t) {
+                                                      paintNeonDust(canvas, size, t, color);
+                                                      paintNeonRadar(canvas, size.center(Offset.zero), Size.square(size.height / 2 - 18), color, t);
+                                                    },
+                                                  ),
+                                                ),
+                                                NeonNode(icon: vm.sender.deviceType.icon, color: color, size: 72),
+                                              ],
+                                            ),
                                           ),
                                         Builder(
                                           builder: (context) {
                                             final alias = senderFavoriteEntry?.alias ?? vm.sender.alias;
                                             if (alias.isEmpty) {
-                                              return Text('', style: TextStyle(fontSize: smallUi ? 32 : 48));
+                                              return Text('', style: Neon.title(smallUi ? 28 : 38));
                                             }
                                             return FittedBox(
                                               child: Text(
                                                 alias,
-                                                style: TextStyle(fontSize: smallUi ? 32 : 48),
+                                                style: Neon.title(smallUi ? 28 : 38),
                                                 textAlign: TextAlign.center,
                                               ),
                                             );
@@ -319,7 +333,6 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedFiles = context.watch(selectedReceivingFilesProvider);
-    final colorMode = context.watch(settingsProvider.select((state) => state.colorMode));
 
     if (vm.message != null) {
       return Center(
@@ -372,27 +385,27 @@ class _Actions extends StatelessWidget {
     return Column(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                elevation: colorMode == ColorMode.yaru ? 0 : null,
-                backgroundColor: colorMode == ColorMode.yaru ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.error,
-                foregroundColor: colorMode == ColorMode.yaru ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onError,
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                  side: BorderSide(color: Theme.of(context).colorScheme.error),
+                ),
+                onPressed: decline,
+                icon: const Icon(Icons.close),
+                label: Text(t.general.decline),
               ),
-              onPressed: decline,
-              icon: const Icon(Icons.close),
-              label: Text(t.general.decline),
             ),
-            const SizedBox(width: 20),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            const SizedBox(width: 14),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                onPressed: onAccept,
+                icon: const Icon(Icons.check_circle),
+                label: Text(t.general.accept),
               ),
-              onPressed: onAccept,
-              icon: const Icon(Icons.check_circle),
-              label: Text(t.general.accept),
             ),
           ],
         ),

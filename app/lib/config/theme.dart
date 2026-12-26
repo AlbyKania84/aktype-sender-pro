@@ -1,85 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
+import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:refena_flutter/refena_flutter.dart';
-import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
-ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
-  final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
+/// The app has one look: neon light on a near black ground.
+ThemeData getTheme({required bool isTv}) {
+  final theme = _getNeonTheme();
   return isTv ? _withFocusRing(theme) : theme;
 }
 
-ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final colorScheme = _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
+const _colorScheme = ColorScheme.dark(
+  primary: Neon.cyan,
+  onPrimary: Color(0xFF041417),
+  primaryContainer: Color(0xFF0D3A42),
+  onPrimaryContainer: Color(0xFFC9FBFF),
+  secondary: Color(0xFF9D7BFF),
+  onSecondary: Neon.ground,
+  secondaryContainer: Color(0xFF1A1735),
+  onSecondaryContainer: Neon.ink,
+  tertiary: Color(0xFFFF3FA4),
+  onTertiary: Neon.ground,
+  error: Color(0xFFFF5470),
+  onError: Color(0xFF1C0208),
+  surface: Neon.ground,
+  onSurface: Neon.ink,
+  onSurfaceVariant: Neon.muted,
+  surfaceContainerLowest: Neon.ground,
+  surfaceContainerLow: Neon.bar,
+  surfaceContainer: Neon.bar,
+  surfaceContainerHigh: Neon.panel,
+  surfaceContainerHighest: Neon.raised,
+  outline: Color(0xFF4A4580),
+  outlineVariant: Color(0xFF221F3F),
+  inverseSurface: Neon.ink,
+  onInverseSurface: Neon.ground,
+  inversePrimary: Color(0xFF006874),
+  surfaceTint: Colors.transparent,
+);
 
-  final lightInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
+ThemeData _getNeonTheme() {
+  final inputBorder = OutlineInputBorder(
+    borderSide: BorderSide(color: _colorScheme.secondaryContainer),
     borderRadius: _borderRadius,
   );
-
-  final darkInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
-  );
+  const buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)));
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
 
   // https://github.com/localsend/localsend/issues/52
-  final String? fontFamily;
-  if (checkPlatform([TargetPlatform.windows])) {
-    fontFamily = switch (LocaleSettings.currentLocale) {
-      AppLocale.ja => 'Yu Gothic UI',
-      AppLocale.ko => 'Malgun Gothic',
-      AppLocale.zhCn => 'Microsoft YaHei UI',
-      AppLocale.zhHk || AppLocale.zhTw => 'Microsoft JhengHei UI',
-      _ => 'Segoe UI Variable Display',
-    };
-  } else if (checkPlatform([TargetPlatform.linux])) {
-    fontFamily = switch (LocaleSettings.currentLocale) {
-      AppLocale.ja => 'Noto Sans CJK JP',
-      AppLocale.ko => 'Noto Sans CJK KR',
-      AppLocale.zhCn => 'Noto Sans CJK SC',
-      AppLocale.zhHk || AppLocale.zhTw => 'Noto Sans CJK TC',
-      _ => 'Noto Sans',
-    };
-  } else {
-    fontFamily = null;
-  }
+  // The bundled fonts have no CJK glyphs.
+  final cjkFont = switch (LocaleSettings.currentLocale) {
+    AppLocale.ja => ('Yu Gothic UI', 'Noto Sans CJK JP'),
+    AppLocale.ko => ('Malgun Gothic', 'Noto Sans CJK KR'),
+    AppLocale.zhCn => ('Microsoft YaHei UI', 'Noto Sans CJK SC'),
+    AppLocale.zhHk || AppLocale.zhTw => ('Microsoft JhengHei UI', 'Noto Sans CJK TC'),
+    _ => null,
+  };
 
   return ThemeData(
-    colorScheme: colorScheme,
+    colorScheme: _colorScheme,
     useMaterial3: true,
     // same density on all platforms so desktop matches mobile (defaults to compact on desktop)
     visualDensity: VisualDensity.standard,
-    navigationBarTheme: colorScheme.brightness == Brightness.dark
-        ? NavigationBarThemeData(
-            iconTheme: WidgetStateProperty.all(const IconThemeData(color: Colors.white)),
-          )
-        : null,
+    fontFamily: Neon.body,
+    fontFamilyFallback: cjkFont == null ? null : [cjkFont.$1, cjkFont.$2],
+    cardColor: Neon.panel,
+    cardTheme: const CardThemeData(color: Neon.panel),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Neon.ground,
+      scrolledUnderElevation: 0,
+      titleTextStyle: Neon.title(22, color: Neon.ink),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Neon.bar,
+      indicatorColor: Neon.fill(Neon.cyan),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? Neon.cyan : Neon.muted),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: states.contains(WidgetState.selected) ? Neon.cyan : Neon.muted),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: Neon.bar,
+      indicatorColor: Neon.fill(Neon.cyan),
+      selectedIconTheme: const IconThemeData(color: Neon.cyan),
+      unselectedIconTheme: const IconThemeData(color: Neon.muted),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: colorScheme.secondaryContainer,
-      border: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      focusedBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      enabledBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
+      fillColor: _colorScheme.secondaryContainer,
+      border: inputBorder,
+      focusedBorder: inputBorder,
+      enabledBorder: inputBorder,
       contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        foregroundColor: colorScheme.brightness == Brightness.dark ? Colors.white : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        backgroundColor: _colorScheme.secondaryContainer,
+        foregroundColor: Neon.ink,
+        padding: buttonPadding,
+        shape: buttonShape,
       ),
     ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: buttonShape)),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: buttonShape)),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
+      style: TextButton.styleFrom(padding: buttonPadding, shape: buttonShape),
     ),
-    fontFamily: fontFamily,
   );
 }
 
@@ -125,7 +157,7 @@ extension ThemeDataExt on ThemeData {
 
 extension ColorSchemeExt on ColorScheme {
   Color get warning {
-    return Colors.orange;
+    return Neon.amber;
   }
 
   Color? get secondaryContainerIfDark {
@@ -163,73 +195,5 @@ ThemeData _withFocusRing(ThemeData theme) {
     outlinedButtonTheme: OutlinedButtonThemeData(style: withRing(theme.outlinedButtonTheme.style)),
     textButtonTheme: TextButtonThemeData(style: withRing(theme.textButtonTheme.style)),
     iconButtonTheme: IconButtonThemeData(style: withRing(theme.iconButtonTheme.style)),
-  );
-}
-
-ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
-    brightness: brightness,
-  );
-
-  final colorScheme = switch (mode) {
-    ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
-    ColorMode.localsend => null,
-    ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
-      surface: Colors.black,
-    ),
-    ColorMode.yaru => throw 'Should reach here',
-    ColorMode.custom => ColorScheme.fromSeed(
-      seedColor: customColor,
-      brightness: brightness,
-    ),
-  };
-
-  return colorScheme ?? defaultColorScheme;
-}
-
-ThemeData _getYaruTheme(Brightness brightness) {
-  final baseTheme = brightness == Brightness.light ? yaru.yaruLight : yaru.yaruDark;
-  final colorScheme = baseTheme.colorScheme;
-
-  final lightInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
-  );
-
-  final darkInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
-  );
-
-  InputDecorationThemeData;
-
-  return baseTheme.copyWith(
-    // same density on all platforms so desktop matches mobile (defaults to compact on desktop)
-    visualDensity: VisualDensity.standard,
-    navigationBarTheme: colorScheme.brightness == Brightness.dark
-        ? NavigationBarThemeData(
-            iconTheme: WidgetStateProperty.all(const IconThemeData(color: Colors.white)),
-          )
-        : null,
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: colorScheme.secondaryContainer,
-      border: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      focusedBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      enabledBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        foregroundColor: colorScheme.brightness == Brightness.dark ? Colors.white : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-    ),
   );
 }

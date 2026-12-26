@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/send/send_session_state.dart';
+import 'package:localsend_app/neon/neon_transfer_stage.dart';
 import 'package:localsend_app/pages/verify_page.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
@@ -12,9 +13,7 @@ import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/taskbar_helper.dart';
 import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
-import 'package:localsend_app/widget/animations/initial_slide_transition.dart';
 import 'package:localsend_app/widget/dialogs/error_dialog.dart';
-import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/session_status.dart';
@@ -118,25 +117,17 @@ class _SendPageState extends State<SendPage> with Refena {
                     Expanded(
                       child: Column(
                         children: [
-                          InitialSlideTransition(
-                            origin: const Offset(0, -1),
-                            duration: const Duration(milliseconds: 400),
-                            child: DeviceListTile(
-                              device: myDevice,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          const InitialFadeTransition(
-                            duration: Duration(milliseconds: 300),
-                            delay: Duration(milliseconds: 400),
-                            child: Icon(Icons.arrow_downward),
-                          ),
-                          const SizedBox(height: 20),
-                          Hero(
-                            tag: 'device-${targetDevice.ip}',
-                            child: DeviceListTile(
-                              device: targetDevice,
-                              nameOverride: targetFavoriteEntry?.alias,
+                          Expanded(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 560),
+                              child: NeonTransferStage(
+                                me: myDevice,
+                                other: targetDevice,
+                                otherName: targetFavoriteEntry?.alias ?? targetDevice.alias,
+                                phase: waiting ? NeonTransferPhase.waiting : NeonTransferPhase.failed,
+                                receiving: false,
+                                progress: 0,
+                              ),
                             ),
                           ),
                           InitialFadeTransition(

@@ -1,5 +1,5 @@
 {
-  "appName": "LocalSend",
+  "appName": "Aktype Sender Pro",
   "general": {
     "accept": "Akceptuj",
     "accepted": "Zaakceptowane",
@@ -111,7 +111,7 @@
       "minimizeToTray": "Zminimalizuj do menu ukrytych ikon przy zamykaniu",
       "launchAtStartup": "Autostart po zalogowaniu",
       "launchMinimized": "Autostart: start ukryty",
-      "showInContextMenu": "Pokaż LocalSend w menu kontekstowym",
+      "showInContextMenu": "Pokaż Aktype Sender Pro w menu kontekstowym",
       "softwareRendering": "Renderowanie programowe",
       "softwareRenderingDescription": "Użyj, jeśli okno pozostaje puste, wyświetla się błędnie lub zamyka się przy starcie. Zmiana zadziała po ponownym uruchomieniu.",
       "animations": "Animacje"
@@ -156,7 +156,7 @@
     },
     "other": {
       "title": "Inne",
-      "support": "Wesprzyj LocalSend",
+      "support": "Wesprzyj Aktype Sender Pro",
       "donate": "Przekaż darowiznę",
       "privacyPolicy": "Polityka prywatności",
       "termsOfUse": "Warunki korzystania"
@@ -184,7 +184,7 @@
   },
   "networkInterfacesPage": {
     "title": "Interfejsy sieciowe",
-    "info": "Domyślnie LocalSend używa wszystkich dostępnych interfejsów sieciowych. Możesz tutaj wykluczyć niechciane sieci. Musisz ponownie uruchomić serwer, aby zastosować zmiany.",
+    "info": "Domyślnie Aktype Sender Pro używa wszystkich dostępnych interfejsów sieciowych. Możesz tutaj wykluczyć niechciane sieci. Musisz ponownie uruchomić serwer, aby zastosować zmiany.",
     "preview": "Podgląd",
     "whitelist": "Biała lista",
     "blacklist": "Czarna lista"
@@ -256,7 +256,7 @@
   "receiveOptionsPage": {
     "title": "Opcje",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(Folder LocalSend)",
+    "appDirectory": "(Folder Aktype Sender Pro)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Wyłączono automatycznie, ponieważ istnieją katalogi."
   },
@@ -308,18 +308,14 @@
     "autoAccept": "Automatycznie akceptuj żądania",
     "requirePin": "Wymagaj kodu PIN",
     "pinHint": "Kod PIN to „{pin}”",
-    "encryptionHint": "LocalSend używa samopodpisanego certyfikatu. Musisz go zaakceptować w przeglądarce.",
+    "encryptionHint": "Aktype Sender Pro używa samopodpisanego certyfikatu. Musisz go zaakceptować w przeglądarce.",
     "pendingRequests": "Oczekujące żądania: {n}"
   },
   "webReceivePage": {
     "title": "Odbierz przez link"
   },
   "aboutPage": {
-    "title": "O LocalSend",
-    "description": [
-      "LocalSend jest darmową, otwartoźródłową aplikacją, która pozwala na bezpieczne udostępnianie plików i wiadomości urządzeniom w pobliżu poprzez Twoją sieć lokalną, bez konieczności połączenia z internetem.",
-      "Ta aplikacja jest dostępna na systemach Android, iOS, macOS, Windows i Linux. Możesz znaleźć wszystkie opcje pobierania na oficjalnej stronie głównej."
-    ],
+    "title": "O Aktype Sender Pro",
     "author": "Autor",
     "contributors": "Współautorzy",
     "packagers": "Pakujący",
@@ -327,7 +323,7 @@
   },
   "donationPage": {
     "title": "Przekaż darowiznę",
-    "info": "LocalSend jest darmową, otwartoźródłową aplikacją bez żadnych reklam. Jeśli podoba Ci się aplikacja, możesz wesprzeć jej rozwój darowizną.",
+    "info": "Aktype Sender Pro jest darmową, otwartoźródłową aplikacją bez żadnych reklam. Jeśli podoba Ci się aplikacja, możesz wesprzeć jej rozwój darowizną.",
     "donate": "Przekaż {amount}",
     "thanks": "Bardzo Ci dziękuję!",
     "restore": "Przywróć zakup"
@@ -416,7 +412,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "LocalSend nie może znaleźć innych urządzeń bez uprawnienia do skanowania sieci lokalnej. Udziel tego uprawnienia w ustawieniach.",
+      "description": "Aktype Sender Pro nie może znaleźć innych urządzeń bez uprawnienia do skanowania sieci lokalnej. Udziel tego uprawnienia w ustawieniach.",
       "gotoSettings": "Ustawienia"
     },
     "messageInput": {
@@ -463,7 +459,7 @@
       "title": "Tryby wysyłania",
       "single": "Wysyła pliki do jednego odbiorcy. Wybór zostanie wyczyszczony po zakończonym transferze pliku.",
       "multiple": "Wysyła pliki do wielu odbiorców. Wybór nie zostanie wyczyszczony.",
-      "link": "Odbiorcy, którzy nie mają zainstalowanego LocalSend, mogą pobrać wybrane pliki, otwierając link w swojej przeglądarce."
+      "link": "Odbiorcy, którzy nie mają zainstalowanego Aktype Sender Pro, mogą pobrać wybrane pliki, otwierając link w swojej przeglądarce."
     },
     "zoom": {
       "title": "Adres URL"
@@ -476,7 +472,7 @@
   "tray": {
     "@info": "Wytyczne Apple są bardzo surowe, jeśli chodzi o „zamknięte” sformułowanie.",
     "open": "@:general.open",
-    "close": "Zakończ LocalSend",
+    "close": "Zakończ Aktype Sender Pro",
     "closeWindows": "Zamknij"
   },
   "web": {

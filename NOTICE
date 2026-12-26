@@ -1,0 +1,14 @@
+Aktype Sender Pro
+Copyright 2026 Aktype Studio
+
+This product is a modified version of LocalSend 1.19.2
+(https://github.com/localsend/localsend), Copyright Tien Nam Do and contributors,
+licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Changes by Aktype Studio: name, logo, icons, application id, neon design and
+animations, order of the tabs, history of sent files. The donation page and the
+in-app purchases were removed.
+
+LocalSend is a name of its owner. Aktype Sender Pro is not an official LocalSend app.
+
+Fonts: Chakra Petch and IBM Plex Sans, SIL Open Font License 1.1, see app/assets/fonts.

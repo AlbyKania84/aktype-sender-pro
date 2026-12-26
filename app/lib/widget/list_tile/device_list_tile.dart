@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/widget/custom_progress_bar.dart';
 import 'package:localsend_app/widget/device_bage.dart';
@@ -32,7 +33,7 @@ class DeviceListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgeColor = Color.lerp(Theme.of(context).colorScheme.secondaryContainer, Colors.white, 0.3)!;
     return CustomListTile(
-      icon: Icon(device.deviceType.icon, size: 46),
+      icon: NeonNode(icon: device.deviceType.icon, color: Neon.of(device), size: 46),
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

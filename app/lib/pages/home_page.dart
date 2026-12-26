@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/neon/aktype_logo.dart';
+import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
+import 'package:localsend_app/pages/receive_history_page.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
 import 'package:localsend_app/pages/tabs/send_tab.dart';
 import 'package:localsend_app/pages/tabs/settings_tab.dart';
@@ -18,8 +20,9 @@ import 'package:localsend_app/widget/tv_side_menu_focus.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 enum HomeTab {
-  receive(Icons.wifi),
-  send(Icons.send),
+  send(Icons.radar),
+  receive(Icons.download),
+  history(Icons.history),
   settings(Icons.settings)
   ;
 
@@ -33,6 +36,8 @@ enum HomeTab {
         return t.receiveTab.title;
       case HomeTab.send:
         return t.sendTab.title;
+      case HomeTab.history:
+        return t.receiveHistoryPage.title;
       case HomeTab.settings:
         return t.settingsTab.title;
     }
@@ -117,18 +122,17 @@ class _HomePageState extends State<HomePage> with Refena {
                       selectedIndex: vm.currentTab.index,
                       onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                       extended: sizingInformation.isDesktop,
-                      backgroundColor: Theme.of(context).cardColorWithElevation,
+                      backgroundColor: Neon.bar,
                       leading: sizingInformation.isDesktop
-                          ? const Column(
-                              children: [
-                                SizedBox(height: 20),
-                                Text(
-                                  'LocalSend',
-                                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-                                  textAlign: TextAlign.center,
-                                ),
-                                SizedBox(height: 20),
-                              ],
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Row(
+                                children: [
+                                  const AktypeMark(width: 42),
+                                  const SizedBox(width: 12),
+                                  Text(t.appName.replaceFirst(' ', '\n'), style: Neon.title(18)),
+                                ],
+                              ),
                             )
                           : null,
                       destinations: HomeTab.values.map((tab) {
@@ -147,8 +151,9 @@ class _HomePageState extends State<HomePage> with Refena {
                       controller: vm.controller,
                       physics: const NeverScrollableScrollPhysics(),
                       children: const [
-                        ReceiveTab(),
                         SendTab(),
+                        ReceiveTab(),
+                        ReceiveHistoryPage(),
                         SettingsTab(),
                       ],
                     ),

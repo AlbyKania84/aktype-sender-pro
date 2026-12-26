@@ -30,10 +30,11 @@ void main() {
         navigatorKey: ref.read(navigationProvider).key,
         home: PageView(
           controller: ref.read(homePageControllerProvider).controller,
-          children: const [Text('Receive'), Text('Send'), Text('Settings')],
+          children: const [Text('Send'), Text('Receive'), Text('History'), Text('Settings')],
         ),
       ),
     );
+    ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.receive));
   }
 
   Future<void> importDirectory(_SlowDirectory directory) {

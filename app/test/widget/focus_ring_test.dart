@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/widget/custom_checkbox.dart';
 import 'package:localsend_app/widget/custom_dropdown_button.dart';
@@ -10,10 +9,10 @@ import 'package:localsend_app/widget/list_tile/custom_list_tile.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 void main() {
-  Future<void> pumpButtons(WidgetTester tester, {required ColorMode colorMode, required bool isTv}) async {
+  Future<void> pumpButtons(WidgetTester tester, {required bool isTv}) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: getTheme(colorMode, Colors.teal, Brightness.light, null, isTv: isTv),
+        theme: getTheme(isTv: isTv),
         home: Scaffold(
           body: Column(
             children: [
@@ -35,31 +34,29 @@ void main() {
     return (material.shape! as OutlinedBorder).side;
   }
 
-  for (final colorMode in [ColorMode.localsend, ColorMode.yaru]) {
-    testWidgets('TV draws a ring around the focused button only ($colorMode)', (tester) async {
-      await pumpButtons(tester, colorMode: colorMode, isTv: true);
-      final outlinedSide = side(tester, 'outlined');
+  testWidgets('TV draws a ring around the focused button only', (tester) async {
+    await pumpButtons(tester, isTv: true);
+    final outlinedSide = side(tester, 'outlined');
 
-      expect(side(tester, 'elevated').width, 2);
-      expect(side(tester, 'text').width, isNot(2));
+    expect(side(tester, 'elevated').width, 2);
+    expect(side(tester, 'text').width, isNot(2));
 
-      for (final label in ['text', 'filled', 'outlined']) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pumpAndSettle();
-        expect(side(tester, label).width, 2, reason: label);
-        expect(side(tester, 'elevated').width, isNot(2), reason: label);
-      }
-
-      // The outlined button gets its own border back once focus leaves.
+    for (final label in ['text', 'filled', 'outlined']) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(side(tester, 'outlined'), outlinedSide);
-      expect(outlinedSide, isNot(BorderSide.none));
-    });
-  }
+      expect(side(tester, label).width, 2, reason: label);
+      expect(side(tester, 'elevated').width, isNot(2), reason: label);
+    }
+
+    // The outlined button gets its own border back once focus leaves.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(side(tester, 'outlined'), outlinedSide);
+    expect(outlinedSide, isNot(BorderSide.none));
+  });
 
   testWidgets('Non-TV devices keep the default focus look', (tester) async {
-    await pumpButtons(tester, colorMode: ColorMode.localsend, isTv: false);
+    await pumpButtons(tester, isTv: false);
     expect(side(tester, 'elevated'), BorderSide.none);
   });
 
@@ -127,7 +124,7 @@ void main() {
         trailing: IconButton(onPressed: () {}, icon: const Icon(Icons.info_outline)),
         onTap: () {},
       ),
-      theme: getTheme(ColorMode.localsend, Colors.teal, Brightness.light, null, isTv: true),
+      theme: getTheme(isTv: true),
     );
     expect(tileSide(tester, 'tile')!.width, 2);
 

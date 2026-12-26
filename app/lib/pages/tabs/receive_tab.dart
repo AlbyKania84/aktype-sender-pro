@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
+import 'package:localsend_app/neon/aktype_logo.dart';
+import 'package:localsend_app/neon/neon.dart';
+import 'package:localsend_app/neon/neon_fx.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
-import 'package:localsend_app/pages/home_page.dart';
-import 'package:localsend_app/pages/home_page_controller.dart';
-import 'package:localsend_app/pages/receive_history_page.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
-import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
@@ -17,13 +16,10 @@ import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
 import 'package:localsend_app/widget/column_list_view.dart';
 import 'package:localsend_app/widget/custom_icon_button.dart';
 import 'package:localsend_app/widget/dialogs/whats_new_dialog.dart';
-import 'package:localsend_app/widget/local_send_logo.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
-import 'package:localsend_app/widget/rotating_widget.dart';
 import 'package:localsend_isolates/util/sleep.dart';
 import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
-import 'package:routerino/routerino.dart';
 
 class ReceiveTab extends StatefulWidget {
   const ReceiveTab();
@@ -36,21 +32,21 @@ class _ReceiveTabState extends State<ReceiveTab> {
   /// Whether the advanced network info is shown
   bool _showAdvanced = false;
 
-  /// Whether the history button is shown
+  /// Whether the banner is shown
   /// This extra boolean is needed to delay the animation
-  bool _showHistoryButton = true;
+  bool _showBanner = true;
 
   Future<void> _toggleAdvanced() async {
     if (_showAdvanced) {
       setState(() => _showAdvanced = false);
       await sleepAsync(200);
       if (mounted) {
-        setState(() => _showHistoryButton = true);
+        setState(() => _showBanner = true);
       }
     } else {
       setState(() {
         _showAdvanced = true;
-        _showHistoryButton = false;
+        _showBanner = false;
       });
     }
   }
@@ -60,6 +56,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final localIps = context.watch(localIpProvider.select((s) => s.localIps));
+    final online = serverState != null;
 
     return Stack(
       children: [
@@ -75,31 +72,31 @@ class _ReceiveTabState extends State<ReceiveTab> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        InitialFadeTransition(
-                          duration: const Duration(milliseconds: 300),
-                          delay: const Duration(milliseconds: 200),
-                          child: Consumer(
-                            builder: (context, ref) {
-                              final animations = ref.watch(animationProvider);
-                              final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                              return RotatingWidget(
-                                duration: const Duration(seconds: 15),
-                                spinning: serverState != null && animations && activeTab == HomeTab.receive,
-                                child: const LocalSendLogo(withText: false),
-                              );
-                            },
+                        Flexible(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 340),
+                            child: NeonCanvas(
+                              paint: (canvas, size, t) {
+                                final center = size.center(Offset.zero);
+                                final radius = size.shortestSide / 2 - 20;
+                                paintNeonDust(canvas, size, t, Neon.cyan);
+                                paintNeonRadar(canvas, center, Size.square(radius), Neon.cyan, t, opacity: online ? 1 : 0.3);
+                                paintAktypeLogo(canvas, center, radius * 1.05, t + 2.7, withText: false);
+                              },
+                            ),
                           ),
                         ),
+                        const SizedBox(height: 16),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(serverState?.alias ?? alias, style: const TextStyle(fontSize: 48)),
+                          child: Text(serverState?.alias ?? alias, style: Neon.title(40)),
                         ),
                         InitialFadeTransition(
                           duration: const Duration(milliseconds: 300),
                           delay: const Duration(milliseconds: 500),
                           child: Text(
                             serverState == null ? t.general.offline : localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
-                            style: const TextStyle(fontSize: 24),
+                            style: Neon.title(22, weight: FontWeight.w500, color: online ? Neon.cyan : Neon.muted),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -131,7 +128,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
         ),
         _CornerButtons(
           showAdvanced: _showAdvanced,
-          showHistoryButton: _showHistoryButton,
+          showBanner: _showBanner,
           toggleAdvanced: _toggleAdvanced,
         ),
       ],
@@ -199,12 +196,12 @@ class _WhatsNewBanner extends StatelessWidget {
 
 class _CornerButtons extends StatelessWidget {
   final bool showAdvanced;
-  final bool showHistoryButton;
+  final bool showBanner;
   final Future<void> Function() toggleAdvanced;
 
   const _CornerButtons({
     required this.showAdvanced,
-    required this.showHistoryButton,
+    required this.showBanner,
     required this.toggleAdvanced,
   });
 
@@ -217,24 +214,13 @@ class _CornerButtons extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            // The info box would cover the banner, so it is hidden together with the history button.
+            // The info box would cover the banner, so it is hidden.
             if (!showAdvanced)
               Flexible(
                 child: AnimatedOpacity(
-                  opacity: showHistoryButton ? 1 : 0,
+                  opacity: showBanner ? 1 : 0,
                   duration: const Duration(milliseconds: 200),
                   child: const _WhatsNewBanner(),
-                ),
-              ),
-            if (!showAdvanced)
-              AnimatedOpacity(
-                opacity: showHistoryButton ? 1 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: CustomIconButton(
-                  onPressed: () async {
-                    await context.push(() => const ReceiveHistoryPage());
-                  },
-                  child: const Icon(Icons.history),
                 ),
               ),
             CustomIconButton(

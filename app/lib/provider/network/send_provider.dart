@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/send_mode.dart';
@@ -11,6 +12,7 @@ import 'package:localsend_app/pages/send_page.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/http_provider.dart';
+import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/message_preview.dart';
@@ -410,6 +412,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
     if (fileMap.isEmpty) {
       // receiver has nothing selected
+      final message = requestState.files.values.firstOrNull?.file.preview;
+      if (requestState.files.length == 1 && message != null) {
+        // A message is delivered with the request, so there is nothing left to send.
+        unawaited(_addToHistory(requestState, {requestState.files.keys.first}));
+      }
       state = state.updateSession(
         sessionId: sessionId,
         state: (s) => s?.copyWith(
@@ -571,7 +578,14 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     if (state[sessionId]!.status != SessionStatus.sending) {
       _logger.info('Transfer was canceled.');
     } else {
-      final hasError = ref.read(fileTransferProvider).getStatuses(sessionId).any((status) => status == FileStatus.failed);
+      final transferNotifier = ref.read(fileTransferProvider);
+      unawaited(
+        _addToHistory(sessionState, {
+          for (final id in sessionState.files.keys)
+            if (transferNotifier.getStatus(sessionId: sessionId, fileId: id) == FileStatus.finished) id,
+        }),
+      );
+      final hasError = transferNotifier.getStatuses(sessionId).any((status) => status == FileStatus.failed);
       if (!hasError && sessionState.background == true) {
         // close session because everything is fine and it is in background
         closeSession(sessionId);
@@ -592,6 +606,33 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
           _logger.info('Transfer finished successfully.');
         }
       }
+    }
+  }
+
+  /// Adds the files that have reached the receiver to the history.
+  /// Files that are already there are skipped, because a retry finishes the same session again.
+  Future<void> _addToHistory(SendSessionState session, Set<String> fileIds) async {
+    for (final file in session.files.values.where((f) => fileIds.contains(f.file.id))) {
+      if (ref.read(receiveHistoryProvider).any((entry) => entry.id == file.file.id)) {
+        continue;
+      }
+      final message = session.files.length == 1 ? file.file.preview : null;
+      await ref
+          .redux(receiveHistoryProvider)
+          .dispatchAsync(
+            AddHistoryEntryAction(
+              entryId: file.file.id,
+              fileName: message ?? file.file.fileName,
+              fileType: file.file.fileType,
+              path: file.path,
+              savedToGallery: false,
+              isMessage: message != null,
+              fileSize: file.file.size,
+              senderAlias: session.target.alias,
+              isSent: true,
+              timestamp: DateTime.now().toUtc(),
+            ),
+          );
     }
   }
 

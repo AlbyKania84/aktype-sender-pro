@@ -6,11 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
+import 'package:localsend_app/neon/neon_transfer_stage.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
+import 'package:localsend_app/provider/device_info_provider.dart';
+import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/open_file.dart';
 import 'package:localsend_app/util/native/open_folder.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
@@ -249,6 +253,10 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
 
     final finishedCount = transferNotifier.getStatuses(widget.sessionId).where((s) => s == FileStatus.finished).length;
 
+    final otherDevice = receiveSession?.sender ?? sendSession!.target;
+    final otherName =
+        ref.watch(favoritesProvider.select((state) => state.findDevice(otherDevice)))?.alias ?? receiveSession?.senderAlias ?? otherDevice.alias;
+
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
@@ -272,9 +280,9 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                 top: MediaQuery.of(context).padding.top + 20,
                 bottom: 150 + (_advanced ? _advancedProgressPanelExtraPadding : 0) + getNavBarPadding(context),
                 left: 15,
-                right: 30,
+                right: 15,
               ),
-              itemCount: _files.length + 2,
+              itemCount: _files.length + 3,
               itemBuilder: (context, index) {
                 if (index == 0) {
                   // title
@@ -320,6 +328,27 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                 }
 
                 if (index == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: SizedBox(
+                      height: (MediaQuery.sizeOf(context).height * 0.44).clamp(260, 420),
+                      child: NeonTransferStage(
+                        me: ref.watch(deviceFullInfoProvider),
+                        other: otherDevice,
+                        otherName: otherName,
+                        phase: switch (status) {
+                          SessionStatus.sending => NeonTransferPhase.sending,
+                          SessionStatus.finished => NeonTransferPhase.finished,
+                          _ => NeonTransferPhase.failed,
+                        },
+                        receiving: receiveSession != null,
+                        progress: _totalBytes == 0 ? 0 : currBytes / _totalBytes,
+                      ),
+                    ),
+                  );
+                }
+
+                if (index == 2) {
                   // error card
                   final errorMessage = sendSession?.errorMessage;
                   if (errorMessage == null) {
@@ -329,7 +358,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                   return SelectableText(errorMessage, style: TextStyle(color: Theme.of(context).colorScheme.warning));
                 }
 
-                final file = _files[index - 2];
+                final file = _files[index - 3];
                 final String fileName = receiveSession?.files[file.id]?.desiredName ?? file.fileName;
 
                 final fileStatus = transferNotifier.getStatus(sessionId: widget.sessionId, fileId: file.id);
