@@ -26,6 +26,7 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/file_picker.dart';
+import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/custom_icon_button.dart';
 import 'package:localsend_app/widget/dialogs/add_file_dialog.dart';
 import 'package:localsend_app/widget/dialogs/send_mode_help_dialog.dart';
@@ -179,7 +180,10 @@ class _Header extends StatelessWidget {
           Text(t.sendTab.nearbyDevices, style: Neon.title(28)),
           if (vm.nearbyDevices.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(t.sendTab.radarHint, style: const TextStyle(color: Neon.muted)),
+            Text(
+              checkPlatformIsDesktop() ? t.sendTab.radarHintDesktop : t.sendTab.radarHint,
+              style: const TextStyle(color: Neon.muted),
+            ),
           ],
         ],
       ),

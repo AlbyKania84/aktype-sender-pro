@@ -262,6 +262,9 @@ class Translations$sendTab$en {
 
   /// en: 'Tap to send, hold for details.'
   String get radarHint => 'Tap to send, hold for details.';
+
+  /// en: 'Click a device to send, or drop files on it. Right-click for details.'
+  String get radarHintDesktop => 'Click a device to send, or drop files on it. Right-click for details.';
 }
 
 // Path: settingsTab
@@ -1332,8 +1335,8 @@ class Translations$directConnectPage$join$en {
 
   // Translations
 
-  /// en: 'On the other device'
-  String get title => 'On the other device';
+  /// en: 'How to connect'
+  String get title => 'How to connect';
 
   /// en: 'Join the hotspot of a phone'
   String get titleDesktop => 'Join the hotspot of a phone';

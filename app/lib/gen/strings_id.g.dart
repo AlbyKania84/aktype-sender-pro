@@ -234,6 +234,8 @@ class _Translations$sendTab$id extends Translations$sendTab$en {
   String get placeItems => 'Letakkan item untuk dibagikan.';
   @override
   String get radarHint => 'Ketuk untuk mengirim, tahan untuk detail.';
+  @override
+  String get radarHintDesktop => 'Klik perangkat untuk mengirim, atau seret berkas ke atasnya. Klik kanan untuk detail.';
 }
 
 // Path: settingsTab
@@ -1060,7 +1062,7 @@ class _Translations$directConnectPage$join$id extends Translations$directConnect
 
   // Translations
   @override
-  String get title => 'Di perangkat lain';
+  String get title => 'Cara menyambungkan';
   @override
   String get titleDesktop => 'Sambungkan ke hotspot ponsel';
   @override

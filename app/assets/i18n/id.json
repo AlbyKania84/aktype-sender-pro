@@ -83,7 +83,8 @@
     "sendModeHelp": "Penjelasan",
     "help": "Pastikan perangkat tujuan juga terkoneksi pada jaringan Wi-Fi yang sama.",
     "placeItems": "Letakkan item untuk dibagikan.",
-    "radarHint": "Ketuk untuk mengirim, tahan untuk detail."
+    "radarHint": "Ketuk untuk mengirim, tahan untuk detail.",
+    "radarHintDesktop": "Klik perangkat untuk mengirim, atau seret berkas ke atasnya. Klik kanan untuk detail."
   },
   "settingsTab": {
     "title": "Pengaturan",
@@ -183,7 +184,7 @@
       "errorFailed": "Hotspot tidak menyala. Aktifkan lokasi, matikan hotspot yang sedang berjalan, lalu coba lagi. Jika tetap gagal, pakai hotspot dari pengaturan ponsel."
     },
     "join": {
-      "title": "Di perangkat lain",
+      "title": "Cara menyambungkan",
       "titleDesktop": "Sambungkan ke hotspot ponsel",
       "step1": "Nyalakan hotspot di salah satu ponsel. Di Aktype Sender Pro ponsel itu, buka \"Sambung langsung\".",
       "step2": "Sambungkan perangkat lain ke Wi-Fi tersebut. Jika muncul peringatan tanpa internet, tetap tersambung.",

@@ -33,7 +33,12 @@ void main() {
 
   testWidgets('Should show the code and the password of the running hotspot', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    await _pump(tester, const DirectConnectionState(hotspot: Hotspot(ssid: 'AndroidShare_1', password: 'secret123')));
+    await _pump(
+      tester,
+      const DirectConnectionState(
+        hotspot: Hotspot(ssid: 'AndroidShare_1', password: 'secret123'),
+      ),
+    );
     expect(find.text('AndroidShare_1'), findsOneWidget);
     expect(find.text('secret123'), findsOneWidget);
     expect(find.text(t.directConnectPage.host.stop), findsOneWidget);

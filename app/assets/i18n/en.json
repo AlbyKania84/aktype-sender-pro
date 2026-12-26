@@ -83,7 +83,8 @@
     "sendModeHelp": "Explanation",
     "help": "Please ensure that the desired target is also on the same Wi-Fi network.",
     "placeItems": "Place items to share.",
-    "radarHint": "Tap to send, hold for details."
+    "radarHint": "Tap to send, hold for details.",
+    "radarHintDesktop": "Click a device to send, or drop files on it. Right-click for details."
   },
   "settingsTab": {
     "title": "Settings",
@@ -183,7 +184,7 @@
       "errorFailed": "The hotspot did not start. Turn on location, turn off a hotspot that is already running, and try again. If that does not help, use the hotspot in the phone settings."
     },
     "join": {
-      "title": "On the other device",
+      "title": "How to connect",
       "titleDesktop": "Join the hotspot of a phone",
       "step1": "Turn on the hotspot on one phone. In Aktype Sender Pro, open \"Connect directly\" there.",
       "step2": "Join this Wi-Fi with the other device. If it warns that there is no internet, stay connected.",
