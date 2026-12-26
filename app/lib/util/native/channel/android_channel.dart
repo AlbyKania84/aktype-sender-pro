@@ -1,5 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter/services.dart';
+import 'package:localsend_app/provider/direct_connection_provider.dart';
 import 'package:logging/logging.dart';
 
 part 'android_channel.mapper.dart';
@@ -81,6 +82,35 @@ Future<void> flushPendingShareIntentsAndroid() async {
   } catch (e) {
     _logger.warning('Could not flush pending share intents', e);
   }
+}
+
+/// Reports changes of the Wi-Fi. "rebound" means that the traffic of this app now takes another network.
+void listenToDirectConnectionAndroid({
+  required void Function(bool rebound) onNetworkChanged,
+  required void Function() onHotspotStopped,
+}) {
+  _methodChannel.setMethodCallHandler((call) async {
+    switch (call.method) {
+      case 'networkChanged':
+        onNetworkChanged(call.arguments as bool);
+      case 'hotspotStopped':
+        onHotspotStopped();
+    }
+  });
+}
+
+/// Opens a hotspot without internet access. It closes with the app.
+Future<Hotspot> startHotspotAndroid() async {
+  final result = (await _methodChannel.invokeMapMethod<String, String?>('startHotspot'))!;
+  return Hotspot(ssid: result['ssid']!, password: result['password']!);
+}
+
+Future<void> stopHotspotAndroid() async {
+  await _methodChannel.invokeMethod('stopHotspot');
+}
+
+Future<void> openHotspotSettingsAndroid() async {
+  await _methodChannel.invokeMethod('openHotspotSettings');
 }
 
 Future<void> openGallery() async {

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -10,6 +11,7 @@ import 'package:localsend_app/neon/aktype_logo.dart';
 import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/neon/neon_fx.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
+import 'package:localsend_app/pages/direct_connect_page.dart';
 import 'package:localsend_app/pages/selected_files_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
 import 'package:localsend_app/pages/troubleshoot_page.dart';
@@ -106,20 +108,23 @@ class _SendTabList extends StatelessWidget {
           final favoriteEntry = vm.favoriteDevices.findDevice(device);
           return Padding(
             padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-            child: vm.sendMode == SendMode.multiple
-                ? _MultiSendDeviceListTile(
-                    device: device,
-                    isFavorite: favoriteEntry != null,
-                    nameOverride: favoriteEntry?.alias,
-                    vm: vm,
-                  )
-                : DeviceListTile(
-                    device: device,
-                    isFavorite: favoriteEntry != null,
-                    nameOverride: favoriteEntry?.alias,
-                    onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
-                    onTap: () async => await vm.onTapDevice(context, device),
-                  ),
+            child: _DeviceDropTarget(
+              device: device,
+              builder: (_) => vm.sendMode == SendMode.multiple
+                  ? _MultiSendDeviceListTile(
+                      device: device,
+                      isFavorite: favoriteEntry != null,
+                      nameOverride: favoriteEntry?.alias,
+                      vm: vm,
+                    )
+                  : DeviceListTile(
+                      device: device,
+                      isFavorite: favoriteEntry != null,
+                      nameOverride: favoriteEntry?.alias,
+                      onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
+                      onTap: () async => await vm.onTapDevice(context, device),
+                    ),
+            ),
           );
         }),
         if (vm.nearbyDevices.isEmpty) const _NoDevicesHint(),
@@ -197,11 +202,21 @@ class _NoDevicesHint extends StatelessWidget {
             style: const TextStyle(color: Neon.muted),
             textAlign: TextAlign.center,
           ),
-          TextButton(
-            onPressed: () async {
-              await context.push(() => const TroubleshootPage());
-            },
-            child: Text(t.troubleshootPage.title),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () async => context.push(() => const DirectConnectPage()),
+                icon: const Icon(Icons.wifi_tethering),
+                label: Text(t.directConnectPage.title),
+              ),
+              TextButton(
+                onPressed: () async => context.push(() => const TroubleshootPage()),
+                child: Text(t.troubleshootPage.title),
+              ),
+            ],
           ),
         ],
       ),
@@ -230,7 +245,7 @@ class _Radar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
-        final hintHeight = devices.isEmpty ? 100.0 : 0.0;
+        final hintHeight = devices.isEmpty ? 130.0 : 0.0;
         final center = Offset(size.width / 2, (size.height - hintHeight) / 2);
         final radiusY = (center.dy - 24).clamp(80.0, 300.0);
         final radiusX = (size.width / 2 - 24).clamp(80.0, 300.0);
@@ -288,7 +303,15 @@ class _Radar extends StatelessWidget {
                 top: positions[i].dy - _nodeSize / 2 - 4,
                 width: _slotSize.width,
                 height: _slotSize.height,
-                child: _RadarDevice(device: device, session: sessions[i], vm: vm),
+                child: _DeviceDropTarget(
+                  device: device,
+                  builder: (hovering) => AnimatedScale(
+                    scale: hovering ? 1.25 : 1,
+                    duration: const Duration(milliseconds: 160),
+                    curve: Curves.easeOutCubic,
+                    child: _RadarDevice(device: device, session: sessions[i], vm: vm),
+                  ),
+                ),
               ),
             if (devices.isEmpty)
               const Align(
@@ -303,6 +326,33 @@ class _Radar extends StatelessWidget {
 
   /// Spreads [count] devices evenly around the center, starting at the top right.
   static Offset _direction(int index, int count) => Offset.fromDirection(-pi / 3.2 + index * 2 * pi / count);
+}
+
+/// Files that are dropped on a device are sent to it, see [droppedOnDeviceProvider].
+class _DeviceDropTarget extends StatefulWidget {
+  final Device device;
+  final Widget Function(bool hovering) builder;
+
+  const _DeviceDropTarget({required this.device, required this.builder});
+
+  @override
+  State<_DeviceDropTarget> createState() => _DeviceDropTargetState();
+}
+
+class _DeviceDropTargetState extends State<_DeviceDropTarget> {
+  bool _hovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropTarget(
+      // A page on top of this one does not stop the drop events.
+      enable: ModalRoute.of(context)?.isCurrent ?? true,
+      onDragEntered: (_) => setState(() => _hovering = true),
+      onDragExited: (_) => setState(() => _hovering = false),
+      onDragDone: (_) => context.ref.notifier(droppedOnDeviceProvider).setState((_) => widget.device),
+      child: widget.builder(_hovering),
+    );
+  }
 }
 
 const _textHalo = [Shadow(color: Neon.ground, blurRadius: 4), Shadow(color: Neon.ground, blurRadius: 10)];

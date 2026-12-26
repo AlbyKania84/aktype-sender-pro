@@ -164,6 +164,32 @@
     },
     "advancedSettings": "Advanced settings"
   },
+  "directConnectPage": {
+    "title": "Connect directly",
+    "description": "If the Wi-Fi keeps devices apart, or if there is no Wi-Fi, connect the devices over the hotspot of a phone. Transfers do not use mobile data.",
+    "openWifi": "Open Wi-Fi settings",
+    "host": {
+      "title": "Use this phone as the hotspot",
+      "description": "This phone opens its own Wi-Fi that the other device joins. It has no internet access.",
+      "start": "Turn on hotspot",
+      "starting": "Turning on…",
+      "stop": "Turn off hotspot",
+      "openSettings": "Use the hotspot in the phone settings",
+      "running": "Hotspot is on",
+      "scanCode": "Scan this code with the camera of the other device, or join this Wi-Fi by hand.",
+      "network": "Wi-Fi name",
+      "password": "Password",
+      "errorPermission": "The phone needs the permission to turn on a hotspot. Allow it in the app settings, or use the hotspot in the phone settings.",
+      "errorFailed": "The hotspot did not start. Turn on location, turn off a hotspot that is already running, and try again. If that does not help, use the hotspot in the phone settings."
+    },
+    "join": {
+      "title": "On the other device",
+      "titleDesktop": "Join the hotspot of a phone",
+      "step1": "Turn on the hotspot on one phone. In Aktype Sender Pro, open \"Connect directly\" there.",
+      "step2": "Join this Wi-Fi with the other device. If it warns that there is no internet, stay connected.",
+      "step3": "Open Aktype Sender Pro on both devices and search for devices."
+    }
+  },
   "troubleshootPage": {
     "title": "Troubleshoot",
     "subTitle": "Does the app not work as expected? Here you can find some common solutions to problems.",

@@ -50,6 +50,8 @@ class TranslationsId extends Translations with BaseTranslations<AppLocale, Trans
   @override
   late final _Translations$settingsTab$id settingsTab = _Translations$settingsTab$id._(_root);
   @override
+  late final _Translations$directConnectPage$id directConnectPage = _Translations$directConnectPage$id._(_root);
+  @override
   late final _Translations$troubleshootPage$id troubleshootPage = _Translations$troubleshootPage$id._(_root);
   @override
   late final _Translations$networkInterfacesPage$id networkInterfacesPage = _Translations$networkInterfacesPage$id._(_root);
@@ -255,6 +257,26 @@ class _Translations$settingsTab$id extends Translations$settingsTab$en {
   late final _Translations$settingsTab$other$id other = _Translations$settingsTab$other$id._(_root);
   @override
   String get advancedSettings => 'Pengaturan Lanjutan';
+}
+
+// Path: directConnectPage
+class _Translations$directConnectPage$id extends Translations$directConnectPage$en {
+  _Translations$directConnectPage$id._(TranslationsId root) : this._root = root, super.internal(root);
+
+  final TranslationsId _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Sambung langsung';
+  @override
+  String get description =>
+      'Jika Wi-Fi memblokir sambungan antarperangkat, atau tidak ada Wi-Fi, hubungkan perangkat lewat hotspot ponsel. Pengiriman tidak memakai kuota data.';
+  @override
+  String get openWifi => 'Buka pengaturan Wi-Fi';
+  @override
+  late final _Translations$directConnectPage$host$id host = _Translations$directConnectPage$host$id._(_root);
+  @override
+  late final _Translations$directConnectPage$join$id join = _Translations$directConnectPage$join$id._(_root);
 }
 
 // Path: troubleshootPage
@@ -993,6 +1015,60 @@ class _Translations$settingsTab$other$id extends Translations$settingsTab$other$
   String get privacyPolicy => 'Kebijakan Privasi';
   @override
   String get termsOfUse => 'Syarat dan Ketentuan Penggunaan';
+}
+
+// Path: directConnectPage.host
+class _Translations$directConnectPage$host$id extends Translations$directConnectPage$host$en {
+  _Translations$directConnectPage$host$id._(TranslationsId root) : this._root = root, super.internal(root);
+
+  final TranslationsId _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Jadikan ponsel ini hotspot';
+  @override
+  String get description => 'Ponsel ini membuat Wi-Fi sendiri untuk perangkat lain. Wi-Fi ini tidak memiliki internet.';
+  @override
+  String get start => 'Nyalakan hotspot';
+  @override
+  String get starting => 'Menyalakan…';
+  @override
+  String get stop => 'Matikan hotspot';
+  @override
+  String get openSettings => 'Pakai hotspot dari pengaturan ponsel';
+  @override
+  String get running => 'Hotspot menyala';
+  @override
+  String get scanCode => 'Pindai kode ini dengan kamera perangkat lain, atau sambungkan ke Wi-Fi ini secara manual.';
+  @override
+  String get network => 'Nama Wi-Fi';
+  @override
+  String get password => 'Kata sandi';
+  @override
+  String get errorPermission =>
+      'Ponsel memerlukan izin untuk menyalakan hotspot. Berikan izin di pengaturan aplikasi, atau pakai hotspot dari pengaturan ponsel.';
+  @override
+  String get errorFailed =>
+      'Hotspot tidak menyala. Aktifkan lokasi, matikan hotspot yang sedang berjalan, lalu coba lagi. Jika tetap gagal, pakai hotspot dari pengaturan ponsel.';
+}
+
+// Path: directConnectPage.join
+class _Translations$directConnectPage$join$id extends Translations$directConnectPage$join$en {
+  _Translations$directConnectPage$join$id._(TranslationsId root) : this._root = root, super.internal(root);
+
+  final TranslationsId _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'Di perangkat lain';
+  @override
+  String get titleDesktop => 'Sambungkan ke hotspot ponsel';
+  @override
+  String get step1 => 'Nyalakan hotspot di salah satu ponsel. Di Aktype Sender Pro ponsel itu, buka "Sambung langsung".';
+  @override
+  String get step2 => 'Sambungkan perangkat lain ke Wi-Fi tersebut. Jika muncul peringatan tanpa internet, tetap tersambung.';
+  @override
+  String get step3 => 'Buka Aktype Sender Pro di kedua perangkat, lalu cari perangkat.';
 }
 
 // Path: troubleshootPage.firewall

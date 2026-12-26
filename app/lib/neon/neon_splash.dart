@@ -68,7 +68,7 @@ class _NeonSplashState extends State<NeonSplash> with SingleTickerProviderStateM
                     child: NeonCanvas(
                       paint: (canvas, size, t) {
                         paintNeonDust(canvas, size, t, Neon.cyan);
-                        paintAktypeLogo(canvas, size.center(Offset.zero), (size.shortestSide * 0.72).clamp(0, 420), t);
+                        paintAktypeLogo(canvas, size.center(Offset.zero), (size.shortestSide * 0.5).clamp(0, 294), t);
                       },
                     ),
                   ),

@@ -164,6 +164,32 @@
     },
     "advancedSettings": "Pengaturan Lanjutan"
   },
+  "directConnectPage": {
+    "title": "Sambung langsung",
+    "description": "Jika Wi-Fi memblokir sambungan antarperangkat, atau tidak ada Wi-Fi, hubungkan perangkat lewat hotspot ponsel. Pengiriman tidak memakai kuota data.",
+    "openWifi": "Buka pengaturan Wi-Fi",
+    "host": {
+      "title": "Jadikan ponsel ini hotspot",
+      "description": "Ponsel ini membuat Wi-Fi sendiri untuk perangkat lain. Wi-Fi ini tidak memiliki internet.",
+      "start": "Nyalakan hotspot",
+      "starting": "Menyalakan…",
+      "stop": "Matikan hotspot",
+      "openSettings": "Pakai hotspot dari pengaturan ponsel",
+      "running": "Hotspot menyala",
+      "scanCode": "Pindai kode ini dengan kamera perangkat lain, atau sambungkan ke Wi-Fi ini secara manual.",
+      "network": "Nama Wi-Fi",
+      "password": "Kata sandi",
+      "errorPermission": "Ponsel memerlukan izin untuk menyalakan hotspot. Berikan izin di pengaturan aplikasi, atau pakai hotspot dari pengaturan ponsel.",
+      "errorFailed": "Hotspot tidak menyala. Aktifkan lokasi, matikan hotspot yang sedang berjalan, lalu coba lagi. Jika tetap gagal, pakai hotspot dari pengaturan ponsel."
+    },
+    "join": {
+      "title": "Di perangkat lain",
+      "titleDesktop": "Sambungkan ke hotspot ponsel",
+      "step1": "Nyalakan hotspot di salah satu ponsel. Di Aktype Sender Pro ponsel itu, buka \"Sambung langsung\".",
+      "step2": "Sambungkan perangkat lain ke Wi-Fi tersebut. Jika muncul peringatan tanpa internet, tetap tersambung.",
+      "step3": "Buka Aktype Sender Pro di kedua perangkat, lalu cari perangkat."
+    }
+  },
   "troubleshootPage": {
     "title": "Perbaikan Masalah",
     "subTitle": "Aplikasi ini tidak berfungsi seperti yang diharapkan? Temukan penyelesaian masalah umum di sini.",

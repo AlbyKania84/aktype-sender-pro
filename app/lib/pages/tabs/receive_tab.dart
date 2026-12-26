@@ -6,6 +6,7 @@ import 'package:localsend_app/neon/aktype_logo.dart';
 import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/neon/neon_fx.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
+import 'package:localsend_app/pages/direct_connect_page.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
@@ -81,7 +82,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                                 final radius = size.shortestSide / 2 - 20;
                                 paintNeonDust(canvas, size, t, Neon.cyan);
                                 paintNeonRadar(canvas, center, Size.square(radius), Neon.cyan, t, opacity: online ? 1 : 0.3);
-                                paintAktypeLogo(canvas, center, radius * 1.05, t + 2.7, withText: false);
+                                paintAktypeLogo(canvas, center, radius * 0.735, t + 2.7, withText: false);
                               },
                             ),
                           ),
@@ -106,12 +107,26 @@ class _ReceiveTabState extends State<ReceiveTab> {
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Center(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
-                        },
-                        icon: Icon(Icons.language),
-                        label: Text(t.receiveTab.link),
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
+                            },
+                            icon: Icon(Icons.language),
+                            label: Text(t.receiveTab.link),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              await context.global.dispatchAsync(NavigateAction.push(const DirectConnectPage()));
+                            },
+                            icon: const Icon(Icons.wifi_tethering),
+                            label: Text(t.directConnectPage.title),
+                          ),
+                        ],
                       ),
                     ),
                   ),

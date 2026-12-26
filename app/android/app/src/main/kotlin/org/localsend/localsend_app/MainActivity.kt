@@ -37,6 +37,7 @@ private const val API_LEVEL_ANDROID_17 = 37
 
 class MainActivity : FlutterActivity() {
     private var pendingResult: MethodChannel.Result? = null
+    private var directConnection: DirectConnection? = null
     private var pendingPermissionResult: MethodChannel.Result? = null
 
     /// share_handler drops share intents arriving via onNewIntent while the Dart side
@@ -78,11 +79,27 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            CHANNEL
-        ).setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        directConnection?.dispose()
+        directConnection = DirectConnection(
+            applicationContext,
+            onNetworkChanged = { rebound -> channel.invokeMethod("networkChanged", rebound) },
+            onHotspotStopped = { channel.invokeMethod("hotspotStopped", null) },
+        )
+        channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "startHotspot" -> directConnection!!.startHotspot(result)
+
+                "stopHotspot" -> {
+                    directConnection?.stopHotspot()
+                    result.success(null)
+                }
+
+                "openHotspotSettings" -> {
+                    openHotspotSettings()
+                    result.success(null)
+                }
+
                 "pickDirectory" -> {
                     pendingResult = result
                     openDirectoryPicker(onlyPath = false)
@@ -142,6 +159,21 @@ class MainActivity : FlutterActivity() {
 
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        directConnection?.dispose()
+        directConnection = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    private fun openHotspotSettings() {
+        try {
+            // There is no public constant for the hotspot screen, and some phones do not have it.
+            startActivity(Intent("android.settings.TETHER_SETTINGS"))
+        } catch (e: Exception) {
+            startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
         }
     }
 

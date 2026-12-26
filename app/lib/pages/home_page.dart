@@ -4,13 +4,16 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/neon/aktype_logo.dart';
 import 'package:localsend_app/neon/neon.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/receive_history_page.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
 import 'package:localsend_app/pages/tabs/send_tab.dart';
+import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
 import 'package:localsend_app/pages/tabs/settings_tab.dart';
+import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/util/native/cross_file_converters.dart';
@@ -79,6 +82,9 @@ class _HomePageState extends State<HomePage> with Refena {
     Translations.of(context); // rebuild on locale change
     final vm = context.watch(homePageControllerProvider);
 
+    // Files can be dropped on a device, so the devices must stay visible.
+    final hasDevices = context.watch(nearbyDevicesProvider.select((s) => s.allDevices.isNotEmpty));
+
     return DropTarget(
       onDragEntered: (_) {
         setState(() {
@@ -91,6 +97,11 @@ class _HomePageState extends State<HomePage> with Refena {
         });
       },
       onDragDone: (event) async {
+        // All drop targets get the event in the same moment, so the one of the device may come after this one.
+        await Future<void>.delayed(Duration.zero);
+        final device = ref.read(droppedOnDeviceProvider);
+        ref.notifier(droppedOnDeviceProvider).setState((_) => null);
+
         // the drop may contain a mix of files and directories
         final droppedDirectories = event.files.where((file) => Directory(file.path).existsSync()).toList();
         final droppedFiles = event.files.where((file) => !Directory(file.path).existsSync()).toList();
@@ -109,7 +120,13 @@ class _HomePageState extends State<HomePage> with Refena {
                 ),
               );
         }
-        vm.changeTab(HomeTab.send);
+        if (device == null) {
+          vm.changeTab(HomeTab.send);
+        } else if (context.mounted) {
+          final sendVm = ref.read(sendTabVmProvider);
+          final send = sendVm.sendMode == SendMode.multiple ? sendVm.onTapDeviceMultiSend : sendVm.onTapDevice;
+          await send(context, device);
+        }
       },
       child: ResponsiveBuilder(
         builder: (sizingInformation) {
@@ -157,7 +174,7 @@ class _HomePageState extends State<HomePage> with Refena {
                         SettingsTab(),
                       ],
                     ),
-                    if (_dragAndDropIndicator)
+                    if (_dragAndDropIndicator && !(vm.currentTab == HomeTab.send && hasDevices))
                       Container(
                         width: double.infinity,
                         decoration: BoxDecoration(

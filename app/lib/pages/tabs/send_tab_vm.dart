@@ -48,6 +48,9 @@ class SendTabVm {
   });
 }
 
+/// The device that files were just dropped on. The home page adds the files, sends them and resets this.
+final droppedOnDeviceProvider = StateProvider<Device?>((ref) => null);
+
 final sendTabVmProvider = ViewProvider((ref) {
   final sendMode = ref.watch(settingsProvider.select((s) => s.sendMode));
   final selectedFiles = ref.watch(selectedSendingFilesProvider);
@@ -143,7 +146,7 @@ final sendTabVmProvider = ViewProvider((ref) {
       }
     },
     onTapDevice: (context, device) async {
-      var files = selectedFiles;
+      var files = ref.read(selectedSendingFilesProvider);
       if (files.isEmpty) {
         await AddFileDialog.open(
           context: context,

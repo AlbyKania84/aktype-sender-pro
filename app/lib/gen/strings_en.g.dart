@@ -50,6 +50,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$receiveTab$en receiveTab = Translations$receiveTab$en.internal(_root);
   late final Translations$sendTab$en sendTab = Translations$sendTab$en.internal(_root);
   late final Translations$settingsTab$en settingsTab = Translations$settingsTab$en.internal(_root);
+  late final Translations$directConnectPage$en directConnectPage = Translations$directConnectPage$en.internal(_root);
   late final Translations$troubleshootPage$en troubleshootPage = Translations$troubleshootPage$en.internal(_root);
   late final Translations$networkInterfacesPage$en networkInterfacesPage = Translations$networkInterfacesPage$en.internal(_root);
   late final Translations$receiveHistoryPage$en receiveHistoryPage = Translations$receiveHistoryPage$en.internal(_root);
@@ -282,6 +283,28 @@ class Translations$settingsTab$en {
 
   /// en: 'Advanced settings'
   String get advancedSettings => 'Advanced settings';
+}
+
+// Path: directConnectPage
+class Translations$directConnectPage$en {
+  Translations$directConnectPage$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Connect directly'
+  String get title => 'Connect directly';
+
+  /// en: 'If the Wi-Fi keeps devices apart, or if there is no Wi-Fi, connect the devices over the hotspot of a phone. Transfers do not use mobile data.'
+  String get description =>
+      'If the Wi-Fi keeps devices apart, or if there is no Wi-Fi, connect the devices over the hotspot of a phone. Transfers do not use mobile data.';
+
+  /// en: 'Open Wi-Fi settings'
+  String get openWifi => 'Open Wi-Fi settings';
+
+  late final Translations$directConnectPage$host$en host = Translations$directConnectPage$host$en.internal(_root);
+  late final Translations$directConnectPage$join$en join = Translations$directConnectPage$join$en.internal(_root);
 }
 
 // Path: troubleshootPage
@@ -1252,6 +1275,77 @@ class Translations$settingsTab$other$en {
 
   /// en: 'Terms of Use'
   String get termsOfUse => 'Terms of Use';
+}
+
+// Path: directConnectPage.host
+class Translations$directConnectPage$host$en {
+  Translations$directConnectPage$host$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Use this phone as the hotspot'
+  String get title => 'Use this phone as the hotspot';
+
+  /// en: 'This phone opens its own Wi-Fi that the other device joins. It has no internet access.'
+  String get description => 'This phone opens its own Wi-Fi that the other device joins. It has no internet access.';
+
+  /// en: 'Turn on hotspot'
+  String get start => 'Turn on hotspot';
+
+  /// en: 'Turning on…'
+  String get starting => 'Turning on…';
+
+  /// en: 'Turn off hotspot'
+  String get stop => 'Turn off hotspot';
+
+  /// en: 'Use the hotspot in the phone settings'
+  String get openSettings => 'Use the hotspot in the phone settings';
+
+  /// en: 'Hotspot is on'
+  String get running => 'Hotspot is on';
+
+  /// en: 'Scan this code with the camera of the other device, or join this Wi-Fi by hand.'
+  String get scanCode => 'Scan this code with the camera of the other device, or join this Wi-Fi by hand.';
+
+  /// en: 'Wi-Fi name'
+  String get network => 'Wi-Fi name';
+
+  /// en: 'Password'
+  String get password => 'Password';
+
+  /// en: 'The phone needs the permission to turn on a hotspot. Allow it in the app settings, or use the hotspot in the phone settings.'
+  String get errorPermission =>
+      'The phone needs the permission to turn on a hotspot. Allow it in the app settings, or use the hotspot in the phone settings.';
+
+  /// en: 'The hotspot did not start. Turn on location, turn off a hotspot that is already running, and try again. If that does not help, use the hotspot in the phone settings.'
+  String get errorFailed =>
+      'The hotspot did not start. Turn on location, turn off a hotspot that is already running, and try again. If that does not help, use the hotspot in the phone settings.';
+}
+
+// Path: directConnectPage.join
+class Translations$directConnectPage$join$en {
+  Translations$directConnectPage$join$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'On the other device'
+  String get title => 'On the other device';
+
+  /// en: 'Join the hotspot of a phone'
+  String get titleDesktop => 'Join the hotspot of a phone';
+
+  /// en: 'Turn on the hotspot on one phone. In Aktype Sender Pro, open "Connect directly" there.'
+  String get step1 => 'Turn on the hotspot on one phone. In Aktype Sender Pro, open "Connect directly" there.';
+
+  /// en: 'Join this Wi-Fi with the other device. If it warns that there is no internet, stay connected.'
+  String get step2 => 'Join this Wi-Fi with the other device. If it warns that there is no internet, stay connected.';
+
+  /// en: 'Open Aktype Sender Pro on both devices and search for devices.'
+  String get step3 => 'Open Aktype Sender Pro on both devices and search for devices.';
 }
 
 // Path: troubleshootPage.firewall

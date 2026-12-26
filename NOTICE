@@ -6,7 +6,8 @@ This product is a modified version of LocalSend 1.19.2
 licensed under the Apache License, Version 2.0. See the LICENSE file.
 
 Changes by Aktype Studio: name, logo, icons, application id, neon design and
-animations, order of the tabs, history of sent files. The donation page and the
+animations, order of the tabs, history of sent files, connection over a phone hotspot,
+dropping files on a device, installer for Windows. The donation page and the
 in-app purchases were removed.
 
 LocalSend is a name of its owner. Aktype Sender Pro is not an official LocalSend app.
